@@ -9,6 +9,7 @@ public interface NotificacionDAO extends CrudDAO<Notificacion, Integer>{
     List<Notificacion> obtenerPorUsuario(Integer idUsuario);
 
     List<Notificacion> obtenerNoLeidasPorUsuario(Integer idUsuario);
+    int contarNoLeidasPorUsuario(Integer idUsuario);
 
     boolean marcarComoLeida(Integer idNotificacion);
 

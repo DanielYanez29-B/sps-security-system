@@ -9,6 +9,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.Timeline;
 import javafx.fxml.FXML;
 import javafx.fxml.Initializable;
+import javafx.application.Platform;
 import javafx.scene.Parent;
 import javafx.scene.control.Label;
 import javafx.scene.control.Alert;
@@ -48,9 +49,13 @@ public class HeaderController implements Initializable {
         lblNotificationCount.setVisible(puedeVerNotificaciones);
         lblNotificationCount.setManaged(puedeVerNotificaciones);
         Usuario u = AuthService.getCurrentUser();
-        if (u != null && puedeVerNotificaciones){
+        if (u != null) {
             lblGreeting.setText("Bienvenido " + u.getUsername());
-            actualizarContador(u.getIdUsuario());
+            if (puedeVerNotificaciones) {
+                Integer idUsuario = u.getIdUsuario();
+                TareasBackground.programar(
+                        () -> actualizarContador(idUsuario), 5);
+            }
         }
 
         boolean isDark = NavigationService.getInstance().isDarkTheme();
@@ -73,10 +78,10 @@ public class HeaderController implements Initializable {
 
     private void actualizarContador(Integer idUsuario) {
         try {
-            lblNotificationCount.setText(String.valueOf(
-                    notificacionService.listarNoLeidas(idUsuario).size()));
+            int noLeidas = notificacionService.contarNoLeidas(idUsuario);
+            Platform.runLater(() ->
+                    lblNotificationCount.setText(String.valueOf(noLeidas)));
         } catch (RuntimeException exception) {
-            lblNotificationCount.setText("0");
             System.err.println("No se pudo cargar el contador de notificaciones: "
                     + exception.getMessage());
         }

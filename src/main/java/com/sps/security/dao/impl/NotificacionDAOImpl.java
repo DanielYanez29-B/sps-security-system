@@ -20,6 +20,19 @@ public class NotificacionDAOImpl implements NotificacionDAO {
     @Override public List<Notificacion> obtenerPorAlarma(Integer id){return consultar("SELECT * FROM NOTIFICACION WHERE id_alarma=? ORDER BY fecha_hora DESC",s->s.setInt(1,id));}
     @Override public List<Notificacion> obtenerPorUsuario(Integer id){return consultar("SELECT * FROM NOTIFICACION WHERE id_usuario=? ORDER BY fecha_hora DESC",s->s.setInt(1,id));}
     @Override public List<Notificacion> obtenerNoLeidasPorUsuario(Integer id){return consultar("SELECT * FROM NOTIFICACION WHERE id_usuario=? AND leido=FALSE ORDER BY fecha_hora DESC",s->s.setInt(1,id));}
+    @Override public int contarNoLeidasPorUsuario(Integer idUsuario) {
+        String sql = "SELECT COUNT(*) FROM NOTIFICACION WHERE id_usuario=? AND leido=FALSE";
+        try (Connection c = DatabaseConnection.getConnection();
+             PreparedStatement s = c.prepareStatement(sql)) {
+            s.setInt(1, idUsuario);
+            try (ResultSet rs = s.executeQuery()) {
+                if (rs.next()) return rs.getInt(1);
+                throw new SQLException("La consulta del contador no devolvió resultados.");
+            }
+        } catch (SQLException e) {
+            throw new RuntimeException("No se pudo consultar el contador de notificaciones.", e);
+        }
+    }
     @Override public boolean marcarComoLeida(Integer id){return ejecutar("UPDATE NOTIFICACION SET leido=TRUE WHERE id_notificacion=?",id)>0;}
     @Override public int marcarTodasComoLeidas(Integer id){return ejecutar("UPDATE NOTIFICACION SET leido=TRUE WHERE id_usuario=? AND leido=FALSE",id);}
     @Override public boolean actualizar(Notificacion n){String sql="UPDATE NOTIFICACION SET id_alarma=?,id_usuario=?,fecha_hora=?,mensaje=?,leido=? WHERE id_notificacion=?";try(Connection c=DatabaseConnection.getConnection();PreparedStatement s=c.prepareStatement(sql)){bind(s,n);s.setInt(6,n.getIdNotificacion());return s.executeUpdate()>0;}catch(SQLException e){throw new RuntimeException("No se pudo actualizar la notificación.",e);}}

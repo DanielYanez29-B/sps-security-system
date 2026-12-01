@@ -32,6 +32,10 @@ public class NotificacionService {
     public List<Notificacion> listarNoLeidas(Integer idUsuario) {
         validarId(idUsuario); return dao.obtenerNoLeidasPorUsuario(idUsuario);
     }
+    public int contarNoLeidas(Integer idUsuario) {
+        validarId(idUsuario);
+        return dao.contarNoLeidasPorUsuario(idUsuario);
+    }
     public void marcarComoLeida(Integer id) { validarId(id); if (!dao.marcarComoLeida(id)) throw new IllegalStateException("No se pudo marcar la notificación."); }
     public void marcarTodasComoLeidas(Integer idUsuario) { validarId(idUsuario); dao.marcarTodasComoLeidas(idUsuario); }
     private void validarId(Integer id) { if (id == null || id <= 0) throw new IllegalArgumentException("El ID debe ser válido."); }
