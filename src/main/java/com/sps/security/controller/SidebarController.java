@@ -96,13 +96,6 @@ public class SidebarController implements Initializable {
     }
 
     @FXML
-    public void onSupervision() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("elementosupervisado-view.fxml");
-    }
-
-
-    @FXML
     public void onGuardias() {
         if (tieneAlguno("GUARDIA_VER", "GUARDIA_GESTION")) {
             NavigationService.getInstance().cargarVistaEnContenido("guardias-view.fxml");

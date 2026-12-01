@@ -141,6 +141,7 @@ class AlarmaServiceTest {
         public List<Notificacion> obtenerPorAlarma(Integer id) { return items; }
         public List<Notificacion> obtenerPorUsuario(Integer id) { return items; }
         public List<Notificacion> obtenerNoLeidasPorUsuario(Integer id) { return items; }
+        public int contarNoLeidasPorUsuario(Integer id) { return items.size(); }
         public boolean marcarComoLeida(Integer id) { return true; }
         public int marcarTodasComoLeidas(Integer id) { return items.size(); }
     }
