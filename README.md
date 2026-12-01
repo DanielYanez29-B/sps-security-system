@@ -30,7 +30,7 @@ Antes de comenzar, asegúrate de tener instalado en tu equipo:
 
 3. **Verificar la versión de Java:**
    * Ve a **File > Project Structure... > Project**.
-   * Asegúrate de que el **SDK** esté configurado en **Java 21** (o tu versión de JDK 21+ instalada).
+   * Asegúrate de que el **SDK** esté configurado en **Java 25**.
 
 ---
 
@@ -63,7 +63,25 @@ O ejecutando directamente el método `main` dentro de la clase principal (`Hello
 
 ---
 
-## 🛠️ 3. Subir Cambios y Crear Pull Request (PR)
+## 📦 3. Crear y ejecutar el JAR
+
+Desde la carpeta del proyecto, genera el JAR ejecutable con:
+
+```bash
+.\mvnw.cmd clean package
+```
+
+El archivo se crea en `target/sps-security-system-1.0-SNAPSHOT.jar`. Ejecútalo con Java 25:
+
+```bash
+java -jar target/sps-security-system-1.0-SNAPSHOT.jar
+```
+
+El JAR incluye las dependencias de la aplicación y las bibliotecas nativas de JavaFX para el sistema operativo donde se construyó.
+
+---
+
+## 🛠️ 4. Subir Cambios y Crear Pull Request (PR)
 
 Cuando termines tu módulo o un avance importante:
 
@@ -86,7 +104,7 @@ Cuando termines tu módulo o un avance importante:
 
 ---
 
-## 📁 4. Estructura General del Código (MVC)
+## 📁 5. Estructura General del Código (MVC)
 
 Para mantener el código organizado, respeta la siguiente jerarquía:
 
@@ -104,7 +122,7 @@ src/main/resources/com/sps/security/
 
 ---
 
-## ❓ 5. Solución a Problemas Comunes
+## ❓ 6. Solución a Problemas Comunes
 
 * **Error `Location is not set` al abrir la ventana:**
   Asegúrate de que la ruta al archivo `.fxml` en tu controlador/app comience con `/` y coincida exactamente con la ubicación dentro de `src/main/resources`.
