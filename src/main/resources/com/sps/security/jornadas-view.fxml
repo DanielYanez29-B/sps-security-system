@@ -14,7 +14,7 @@
         </VBox>
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo" text="+ Nueva jornada" styleClass="operativo-button,operativo-primary"/>
+            <Button fx:id="btnNuevo" onAction="#abrirFormularioNuevo" text="+ Nueva jornada" styleClass="operativo-button,operativo-primary"/>
         </HBox>
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tblJornadas" styleClass="operativo-table" VBox.vgrow="ALWAYS">
@@ -45,8 +45,8 @@
             <HBox alignment="CENTER_RIGHT" spacing="8">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <Button onAction="#handleLimpiar" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button onAction="#handleDesactivar" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
-                <Button onAction="#handleActivar" text="Activar" styleClass="operativo-button,operativo-success"/>
+                <Button fx:id="btnDesactivar" onAction="#handleDesactivar" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnActivar" onAction="#handleActivar" text="Activar" styleClass="operativo-button,operativo-success"/>
                 <Button fx:id="btnActualizar" onAction="#handleActualizar" text="Actualizar" styleClass="operativo-button,operativo-primary"/>
                 <Button fx:id="btnGuardar" onAction="#handleGuardar" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>

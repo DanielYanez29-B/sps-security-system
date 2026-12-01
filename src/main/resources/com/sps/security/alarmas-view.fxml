@@ -20,8 +20,8 @@
             <Button text="Limpiar" onAction="#limpiarFiltros" styleClass="operativo-button,operativo-secondary"/>
         </HBox>
         <Region HBox.hgrow="ALWAYS"/>
-        <Button text="Marcar atendida" onAction="#marcarAtendida" styleClass="operativo-button,operativo-success"/>
-        <Button text="Marcar falsa" onAction="#marcarFalsa" styleClass="operativo-button,operativo-danger"/>
+        <Button fx:id="btnMarcarAtendida" text="Marcar atendida" onAction="#marcarAtendida" styleClass="operativo-button,operativo-success"/>
+        <Button fx:id="btnMarcarFalsa" text="Marcar falsa" onAction="#marcarFalsa" styleClass="operativo-button,operativo-danger"/>
     </HBox>
     <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
         <TableView fx:id="tablaAlarmas" styleClass="operativo-table" VBox.vgrow="ALWAYS">

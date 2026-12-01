@@ -18,9 +18,9 @@
                 <DatePicker fx:id="filtroFecha" promptText="Todas las fechas" styleClass="operativo-input"/>
             </HBox>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo" text="+ Nueva asignación" styleClass="operativo-button,operativo-primary"/>
+            <Button fx:id="btnNuevaAsignacion" onAction="#abrirFormularioNuevo" text="+ Nueva asignación" styleClass="operativo-button,operativo-primary"/>
         </HBox>
-        <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
+        <VBox fx:id="contenedorTabla" styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaAsignaciones" styleClass="operativo-table" VBox.vgrow="ALWAYS">
                 <columns>
                     <TableColumn fx:id="columnaId" text="ID" prefWidth="75"/>
@@ -49,7 +49,7 @@
             <HBox alignment="CENTER_RIGHT" spacing="8">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <Button onAction="#nuevaAsignacion" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button onAction="#eliminarAsignacion" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnEliminarAsignacion" onAction="#eliminarAsignacion" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
                 <Button fx:id="botonGuardar" onAction="#guardarAsignacion" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>
         </VBox>

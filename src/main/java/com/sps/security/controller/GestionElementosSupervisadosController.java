@@ -3,6 +3,7 @@ package com.sps.security.controller;
 import com.sps.security.model.enums.TipoElemento;
 import com.sps.security.model.supervised.ElementoSupervisado;
 import com.sps.security.service.ElementoSupervisadoService;
+import com.sps.security.service.access_service.AuthService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
@@ -63,6 +64,9 @@ public class GestionElementosSupervisadosController {
     private ElementoSupervisado elementoSeleccionado;
     @FXML private StackPane modalFormulario;
     @FXML private Label lblModalTitulo;
+    @FXML private Button btnNuevoElemento;
+    @FXML private Button btnDesactivarElemento;
+    @FXML private Button btnEliminarElemento;
 
     public GestionElementosSupervisadosController() {
         this.elementoService = new ElementoSupervisadoService();
@@ -71,6 +75,11 @@ public class GestionElementosSupervisadosController {
 
     @FXML
     public void initialize() {
+        boolean puedeGestionar = AuthService.tienePermiso("ELEMENTO_GESTION");
+        configurarVisible(btnNuevoElemento, puedeGestionar);
+        configurarVisible(botonGuardar, puedeGestionar);
+        configurarVisible(btnDesactivarElemento, puedeGestionar);
+        configurarVisible(btnEliminarElemento, puedeGestionar);
         comboTipoElemento.setItems(FXCollections.observableArrayList(TipoElemento.values()));
 
         comboEstado.setItems(FXCollections.observableArrayList("ACTIVO", "INACTIVO"));
@@ -83,7 +92,7 @@ public class GestionElementosSupervisadosController {
                 (obs, anterior, actual) -> cargarElementoEnFormulario(actual)
         );
         tablaElementos.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && tablaElementos.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar && event.getClickCount() == 2 && tablaElementos.getSelectionModel().getSelectedItem() != null) {
                 lblModalTitulo.setText("Editar Elemento Supervisado");
                 mostrarFormulario();
             }
@@ -94,6 +103,7 @@ public class GestionElementosSupervisadosController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         limpiarFormulario();
         lblModalTitulo.setText("Nuevo Elemento Supervisado");
         mostrarFormulario();
@@ -101,6 +111,7 @@ public class GestionElementosSupervisadosController {
 
     @FXML
     public void mostrarFormulario() {
+        if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         modalFormulario.setVisible(true);
         modalFormulario.setManaged(true);
     }
@@ -125,6 +136,7 @@ public class GestionElementosSupervisadosController {
 
     @FXML
     private void guardarElemento() {
+        if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         try {
             Integer idServicio = parsearEntero(campoIdServicio.getText(), "Debe ingresar un ID de servicio válido.");
             TipoElemento tipo = comboTipoElemento.getValue();
@@ -173,16 +185,19 @@ public class GestionElementosSupervisadosController {
 
     @FXML
     private void activarElemento() {
+        if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         cambiarEstadoElemento(true);
     }
 
     @FXML
     private void desactivarElemento() {
+        if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         cambiarEstadoElemento(false);
     }
 
     @FXML
     private void eliminarElemento() {
+        if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         if (elementoSeleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Selecciona un elemento de la tabla para eliminar.");
             return;
@@ -303,5 +318,10 @@ public class GestionElementosSupervisadosController {
         alerta.setHeaderText(null);
         alerta.setContentText(mensaje);
         alerta.showAndWait();
+    }
+
+    private void configurarVisible(Button button, boolean visible) {
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 }

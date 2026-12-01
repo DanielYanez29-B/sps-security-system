@@ -19,25 +19,25 @@
 
     <!-- KPIs -->
     <HBox spacing="16">
-        <VBox styleClass="kpi-card, kpi-red" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
+        <VBox fx:id="kpiAlarmas" styleClass="kpi-card, kpi-red" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
             <Label text="ALARMAS PENDIENTES" styleClass="kpi-label"/>
             <Label fx:id="lblPendientes" text="0" styleClass="kpi-value"/>
             <Label text="Requieren atención inmediata" styleClass="kpi-hint"/>
         </VBox>
 
-        <VBox styleClass="kpi-card, kpi-green" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
+        <VBox fx:id="kpiGuardias" styleClass="kpi-card, kpi-green" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
             <Label text="GUARDIAS EN TURNO" styleClass="kpi-label"/>
             <Label fx:id="lblGuardias" text="0" styleClass="kpi-value"/>
             <Label text="Según asignaciones vigentes" styleClass="kpi-hint"/>
         </VBox>
 
-        <VBox styleClass="kpi-card, kpi-blue" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
+        <VBox fx:id="kpiDispositivos" styleClass="kpi-card, kpi-blue" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
             <Label text="DISPOSITIVOS ACTIVOS" styleClass="kpi-label"/>
             <Label fx:id="lblDispositivos" text="0" styleClass="kpi-value"/>
             <Label text="ESP32 y sensores en línea" styleClass="kpi-hint"/>
         </VBox>
 
-        <VBox styleClass="kpi-card, kpi-yellow" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
+        <VBox fx:id="kpiNotificaciones" styleClass="kpi-card, kpi-yellow" HBox.hgrow="ALWAYS" maxWidth="Infinity" spacing="6">
             <Label text="NOTIFICACIONES SIN LEER" styleClass="kpi-label"/>
             <Label fx:id="lblNoLeidas" text="0" styleClass="kpi-value"/>
             <Label text="Bandeja del usuario actual" styleClass="kpi-hint"/>
@@ -46,7 +46,7 @@
 
     <!-- Parte inferior -->
     <HBox spacing="16" VBox.vgrow="ALWAYS">
-        <VBox styleClass="dash-card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="620">
+        <VBox fx:id="tarjetaAlarmas" styleClass="dash-card" spacing="12" HBox.hgrow="ALWAYS" prefWidth="620">
             <Label text="Últimas 5 alarmas" styleClass="dash-card-title"/>
             <TableView fx:id="tablaUltimas" styleClass="dash-table" VBox.vgrow="ALWAYS">
                 <columns>
@@ -61,7 +61,7 @@
             </TableView>
         </VBox>
 
-        <VBox styleClass="dash-card" spacing="16" prefWidth="360" minWidth="320">
+        <VBox fx:id="tarjetaPrioridades" styleClass="dash-card" spacing="16" prefWidth="360" minWidth="320">
             <Label text="Pendientes por prioridad" styleClass="dash-card-title"/>
             <VBox fx:id="contenedorPrioridades" spacing="14"/>
         </VBox>

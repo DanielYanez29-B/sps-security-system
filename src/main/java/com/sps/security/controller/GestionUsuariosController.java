@@ -2,6 +2,7 @@ package com.sps.security.controller;
 
 import com.sps.security.model.users.Usuario;
 import com.sps.security.service.UsuarioService;
+import com.sps.security.service.access_service.AuthService;
 import com.sps.security.util.TableUtils;
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -37,8 +38,10 @@ public class GestionUsuariosController {
     @FXML private Button btnGuardar;
     @FXML private Button btnActualizar;
     @FXML private Button btnEliminar;
+    @FXML private Button btnNuevoUsuario;
 
     private FilteredList<Usuario> usuariosFiltrados;
+    private boolean puedeGestionar;
 
     private final UsuarioService usuarioService = new UsuarioService();
     private final ObservableList<Usuario> listaUsuarios = FXCollections.observableArrayList();
@@ -66,6 +69,7 @@ public class GestionUsuariosController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!puedeGestionar) return;
         handleLimpiar();
         lblModalTitulo.setText("Nuevo Usuario");
         btnGuardar.setVisible(true);
@@ -78,6 +82,7 @@ public class GestionUsuariosController {
     }
 
     private void mostrarFormularioEdicion() {
+        if (!puedeGestionar) return;
         lblModalTitulo.setText("Editar Usuario");
         btnGuardar.setVisible(false);
         btnGuardar.setManaged(false);
@@ -103,6 +108,16 @@ public class GestionUsuariosController {
 
     @FXML
     public void initialize() {
+        puedeGestionar = AuthService.tienePermiso("USUARIO_GESTION");
+        btnNuevoUsuario.setVisible(puedeGestionar);
+        btnNuevoUsuario.setManaged(puedeGestionar);
+        btnGuardar.setVisible(puedeGestionar);
+        btnGuardar.setManaged(puedeGestionar);
+        btnActualizar.setVisible(puedeGestionar);
+        btnActualizar.setManaged(puedeGestionar);
+        btnEliminar.setVisible(puedeGestionar);
+        btnEliminar.setManaged(puedeGestionar);
+        colAcciones.setVisible(puedeGestionar);
         // 1. Enlazar columnas, cargar datos de BD y llenar ComboBox de roles
         configurarTabla();
         cargarUsuarios();
@@ -173,14 +188,14 @@ public class GestionUsuariosController {
             @Override
             protected void updateItem(Void item, boolean empty) {
                 super.updateItem(item, empty);
-                setGraphic(empty ? null : btnEditar);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
                 setAlignment(javafx.geometry.Pos.CENTER);
             }
         });
 
         // 6. Doble clic en una fila abre el modal de edición
         tblUsuarios.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && tblUsuarios.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar && event.getClickCount() == 2 && tblUsuarios.getSelectionModel().getSelectedItem() != null) {
                 usuarioSeleccionado = tblUsuarios.getSelectionModel().getSelectedItem();
                 cargarFormulario(usuarioSeleccionado);
                 mostrarFormularioEdicion();
@@ -201,6 +216,7 @@ public class GestionUsuariosController {
 
     @FXML
     private void handleGuardar() {
+        if (!puedeGestionar) return;
         try {
             Usuario nuevoUsuario = construirUsuarioDesdeFormulario();
             usuarioService.registrarUsuario(nuevoUsuario);
@@ -216,6 +232,7 @@ public class GestionUsuariosController {
 
     @FXML
     private void handleActualizar() {
+        if (!puedeGestionar) return;
         if (usuarioSeleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un usuario de la tabla.");
             return;
@@ -246,6 +263,7 @@ public class GestionUsuariosController {
 
     @FXML
     private void handleEliminar() {
+        if (!puedeGestionar) return;
         if (usuarioSeleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Atención", "Seleccione un usuario de la tabla.");
             return;

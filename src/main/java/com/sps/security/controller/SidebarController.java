@@ -77,13 +77,22 @@ public class SidebarController implements Initializable {
 
     @FXML
     public void onInicio() {
-        NavigationService.getInstance().cargarVistaEnContenido("dashboard-view.fxml");
+        cargarVistaSiTienePermiso("DASHBOARD_VER", "dashboard-view.fxml");
     }
 
     @FXML
     public void onUsuarios() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("usuarios-view.fxml");
+        if (AuthService.tienePermiso("USUARIO_VER")
+                || AuthService.tienePermiso("USUARIO_GESTION")) {
+            NavigationService.getInstance().cargarVistaEnContenido("usuarios-view.fxml");
+        }
+    }
+
+    @FXML
+    public void onSupervision() {
+        if (tieneAlguno("ELEMENTO_VER", "ELEMENTO_GESTION")) {
+            NavigationService.getInstance().cargarVistaEnContenido("elementosupervisado-view.fxml");
+        }
     }
 
     @FXML
@@ -95,37 +104,49 @@ public class SidebarController implements Initializable {
 
     @FXML
     public void onGuardias() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("guardias-view.fxml");
+        if (tieneAlguno("GUARDIA_VER", "GUARDIA_GESTION")) {
+            NavigationService.getInstance().cargarVistaEnContenido("guardias-view.fxml");
+        }
     }
 
     @FXML
     public void onClientes() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("gestion-clientes.fxml");
+        if (tieneAlguno("CLIENTE_VER", "CLIENTE_GESTION")) {
+            NavigationService.getInstance().cargarVistaEnContenido("gestion-clientes.fxml");
+        }
     }
 
     @FXML
     public void onServicios() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("servicio-view.fxml");
+        if (tieneAlguno("SERVICIO_VER", "SERVICIO_GESTION")) {
+            NavigationService.getInstance().cargarVistaEnContenido("servicio-view.fxml");
+        }
     }
 
     @FXML
     public void onAsignaciones (){
-        NavigationService.getInstance().cargarVistaEnContenido("asignaciones-view.fxml");
+        if (tieneAlguno("ASIGNACION_VER", "ASIGNACION_GESTION", "ASIGNACION_PROPIA_VER")) {
+            NavigationService.getInstance().cargarVistaEnContenido("asignaciones-view.fxml");
+        }
+    }
+
+    @FXML
+    public void onJornadas() {
+        if (tieneAlguno("JORNADA_VER", "JORNADA_GESTION")) {
+            NavigationService.getInstance().cargarVistaEnContenido("jornadas-view.fxml");
+        }
     }
 
     @FXML
     public void onMonitoreo() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("dispositivos-view.fxml");
+        if (tieneAlguno("DISPOSITIVO_VER", "DISPOSITIVO_GESTION", "DISPOSITIVO_CONFIG")) {
+            NavigationService.getInstance().cargarVistaEnContenido("dispositivos-view.fxml");
+        }
     }
 
     @FXML
     public void onAlertas() {
-        NavigationService.getInstance()
-                .cargarVistaEnContenido("alarmas-view.fxml");
+        cargarVistaSiTienePermiso("ALARMA_VER", "alarmas-view.fxml");
     }
 
     @FXML
@@ -149,35 +170,50 @@ public class SidebarController implements Initializable {
         btnUsuarios.setVisible(canSeeUsers);
         btnUsuarios.setManaged(canSeeUsers);
 
-        // Guardias
+        // Personal
         boolean canSeeGuardias = AuthService.tienePermiso("GUARDIA_VER") || AuthService.tienePermiso("GUARDIA_GESTION");
         btnGuardias.setVisible(canSeeGuardias);
         btnGuardias.setManaged(canSeeGuardias);
 
-        // Servicios / Asignaciones
-        boolean canSeeServicios = AuthService.tienePermiso("SERVICIO_VER") || AuthService.tienePermiso("SERVICIO_GESTION");
+        boolean canSeeServicios = tieneAlguno("SERVICIO_VER", "SERVICIO_GESTION");
         btnServicios.setVisible(canSeeServicios);
         btnServicios.setManaged(canSeeServicios);
 
-        // Monitoreo (Dispositivos / Elementos)
-        boolean canSeeMonitoreo = AuthService.tienePermiso("DISPOSITIVO_VER") || AuthService.tienePermiso("ELEMENTO_VER");
+        boolean canSeeMonitoreo = tieneAlguno("DISPOSITIVO_VER", "DISPOSITIVO_GESTION", "DISPOSITIVO_CONFIG");
         btnMonitoreo.setVisible(canSeeMonitoreo);
         btnMonitoreo.setManaged(canSeeMonitoreo);
 
-        // Alertas
         boolean canSeeAlertas = AuthService.tienePermiso("ALARMA_VER");
         btnAlertas.setVisible(canSeeAlertas);
         btnAlertas.setManaged(canSeeAlertas);
 
-        // Reportes (Assuming Dashboard/Reports overlap or require specific view permissions not explicitly in matrix, tying to Dashboard/Alerts for now)
-        boolean canSeeReportes = AuthService.tienePermiso("DASHBOARD_VER"); // Or add a REPORTE_VER permission
-        btnReportes.setVisible(canSeeReportes);
-        btnReportes.setManaged(canSeeReportes);
+        setVisibleManaged(btnClientes, tieneAlguno("CLIENTE_VER", "CLIENTE_GESTION"));
+        setVisibleManaged(btnAsignaciones,
+                tieneAlguno("ASIGNACION_VER", "ASIGNACION_GESTION", "ASIGNACION_PROPIA_VER"));
+        setVisibleManaged(btnJornadas, tieneAlguno("JORNADA_VER", "JORNADA_GESTION"));
+        setVisibleManaged(btnSupervision, tieneAlguno("ELEMENTO_VER", "ELEMENTO_GESTION"));
 
-        // Configuración (Roles, Dispositivo Config)
-        boolean canSeeConfig = AuthService.tienePermiso("ROL_GESTION") || AuthService.tienePermiso("DISPOSITIVO_CONFIG");
-        btnConfig.setVisible(canSeeConfig);
-        btnConfig.setManaged(canSeeConfig);
+        // These entries have no corresponding screen or permission in the supplied matrix.
+        setVisibleManaged(btnReportes, false);
+        setVisibleManaged(btnConfig, false);
+    }
+
+    private boolean tieneAlguno(String... permisos) {
+        for (String permiso : permisos) {
+            if (AuthService.tienePermiso(permiso)) return true;
+        }
+        return false;
+    }
+
+    private void cargarVistaSiTienePermiso(String permiso, String vista) {
+        if (AuthService.tienePermiso(permiso)) {
+            NavigationService.getInstance().cargarVistaEnContenido(vista);
+        }
+    }
+
+    private void setVisibleManaged(ToggleButton button, boolean visible) {
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 
     private boolean confirmacionCerrarSesion(){
