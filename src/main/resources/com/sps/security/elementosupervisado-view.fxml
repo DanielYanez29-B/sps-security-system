@@ -21,7 +21,7 @@
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaElementos" styleClass="operativo-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="columnaId" text="ID" prefWidth="60"/>
+                    <TableColumn fx:id="columnaId" text="ID Elemento" prefWidth="60"/>
                     <TableColumn fx:id="columnaIdServicio" text="ID Servicio" prefWidth="90"/>
                     <TableColumn fx:id="columnaTipo" text="Tipo" prefWidth="120"/>
                     <TableColumn fx:id="columnaIdentificador" text="Identificador" prefWidth="170"/>

@@ -21,7 +21,7 @@
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaDispositivos" styleClass="operativo-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="columnaId" text="ID" prefWidth="70"/>
+                    <TableColumn fx:id="columnaId" text="ID Dispositivo" prefWidth="70"/>
                     <TableColumn fx:id="columnaSerie" text="Serie" prefWidth="180"/>
                     <TableColumn fx:id="columnaMac" text="MAC" prefWidth="180"/>
                     <TableColumn fx:id="columnaIp" text="IP" prefWidth="150"/>
