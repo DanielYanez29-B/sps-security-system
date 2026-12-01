@@ -15,7 +15,7 @@
         <HBox alignment="CENTER_LEFT" spacing="12">
             <CheckBox fx:id="checkSoloActivos" text="Mostrar solo activos" onAction="#actualizarTabla" styleClass="operativo-checkbox"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo" text="+ Nuevo servicio" styleClass="operativo-button,operativo-primary"/>
+            <Button fx:id="btnNuevoServicio" onAction="#abrirFormularioNuevo" text="+ Nuevo servicio" styleClass="operativo-button,operativo-primary"/>
         </HBox>
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaServicios" styleClass="operativo-table" VBox.vgrow="ALWAYS">
@@ -48,8 +48,8 @@
             <HBox alignment="CENTER_RIGHT" spacing="8">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <Button onAction="#nuevoServicio" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button onAction="#desactivarServicio" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
-                <Button onAction="#eliminarServicio" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnDesactivarServicio" onAction="#desactivarServicio" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnEliminarServicio" onAction="#eliminarServicio" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
                 <Button fx:id="botonGuardar" onAction="#guardarServicio" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>
         </VBox>

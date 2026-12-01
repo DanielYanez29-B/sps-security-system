@@ -27,6 +27,7 @@ public class HeaderController implements Initializable {
     private Label lblStatusTime;
     @FXML
     private Label lblNotificationCount;
+    @FXML private javafx.scene.control.Button btnNotifications;
 
     private final NotificacionService notificacionService = new NotificacionService();
 
@@ -41,8 +42,13 @@ public class HeaderController implements Initializable {
     }
     @Override
     public void initialize(URL location, ResourceBundle resources) {
+        boolean puedeVerNotificaciones = AuthService.tienePermiso("NOTIFICACION_VER");
+        btnNotifications.setVisible(puedeVerNotificaciones);
+        btnNotifications.setManaged(puedeVerNotificaciones);
+        lblNotificationCount.setVisible(puedeVerNotificaciones);
+        lblNotificationCount.setManaged(puedeVerNotificaciones);
         Usuario u = AuthService.getCurrentUser();
-        if (u != null){
+        if (u != null && puedeVerNotificaciones){
             lblGreeting.setText("Bienvenido " + u.getUsername());
             actualizarContador(u.getIdUsuario());
         }
@@ -60,6 +66,7 @@ public class HeaderController implements Initializable {
 
     @FXML
     private void onNotifications() {
+        if (!AuthService.tienePermiso("NOTIFICACION_VER")) return;
         NavigationService.getInstance()
                 .cargarVistaEnContenido("notificaciones-view.fxml");
     }

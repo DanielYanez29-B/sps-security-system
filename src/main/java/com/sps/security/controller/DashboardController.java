@@ -27,6 +27,8 @@ public class DashboardController {
     @FXML private Label lblPendientes, lblGuardias, lblDispositivos, lblNoLeidas;
     @FXML private Label lblActualizado;
     @FXML private VBox contenedorPrioridades;
+    @FXML private VBox tarjetaAlarmas, tarjetaPrioridades;
+    @FXML private VBox kpiAlarmas, kpiGuardias, kpiDispositivos, kpiNotificaciones;
 
     @FXML private TableView<Alarma> tablaUltimas;
     @FXML private TableColumn<Alarma, String> colFecha, colTipo, colPrioridad, colEstado;
@@ -38,6 +40,13 @@ public class DashboardController {
 
     @FXML
     public void initialize() {
+        configurarVisible(kpiAlarmas, AuthService.tienePermiso("ALARMA_VER"));
+        configurarVisible(tarjetaAlarmas, AuthService.tienePermiso("ALARMA_VER"));
+        configurarVisible(tarjetaPrioridades, AuthService.tienePermiso("ALARMA_VER"));
+        configurarVisible(kpiGuardias, AuthService.tienePermiso("ASIGNACION_VER")
+                || AuthService.tienePermiso("ASIGNACION_PROPIA_VER"));
+        configurarVisible(kpiDispositivos, AuthService.tienePermiso("DISPOSITIVO_VER"));
+        configurarVisible(kpiNotificaciones, AuthService.tienePermiso("NOTIFICACION_VER"));
         configurarTabla();
 
         refresco = new Timeline(new KeyFrame(Duration.seconds(5), e -> refrescar()));
@@ -146,5 +155,10 @@ public class DashboardController {
         });
 
         tablaUltimas.setPlaceholder(new Label("Sin alarmas registradas"));
+    }
+
+    private void configurarVisible(javafx.scene.Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
     }
 }

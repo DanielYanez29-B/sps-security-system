@@ -2,6 +2,7 @@ package com.sps.security.controller;
 
 import com.sps.security.model.operative.Servicio;
 import com.sps.security.service.ServicioService;
+import com.sps.security.service.access_service.AuthService;
 import javafx.collections.FXCollections;
 import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
@@ -59,6 +60,9 @@ public class GestionServiciosController {
     private TableColumn<Servicio, String> columnaEstado;
     @FXML private StackPane modalFormulario;
     @FXML private Label lblModalTitulo;
+    @FXML private Button btnNuevoServicio;
+    @FXML private Button btnDesactivarServicio;
+    @FXML private Button btnEliminarServicio;
 
     private final ServicioService servicioService;
     private final ObservableList<Servicio> listaServicios;
@@ -71,6 +75,11 @@ public class GestionServiciosController {
 
     @FXML
     public void initialize() {
+        boolean puedeGestionar = AuthService.tienePermiso("SERVICIO_GESTION");
+        configurarVisible(btnNuevoServicio, puedeGestionar);
+        configurarVisible(btnDesactivarServicio, puedeGestionar);
+        configurarVisible(btnEliminarServicio, puedeGestionar);
+        configurarVisible(botonGuardar, puedeGestionar);
         comboEstado.setItems(FXCollections.observableArrayList("ACTIVO", "INACTIVO"));
         comboEstado.setValue("ACTIVO");
 
@@ -81,7 +90,7 @@ public class GestionServiciosController {
                 (obs, anterior, actual) -> cargarServicioEnFormulario(actual)
         );
         tablaServicios.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && tablaServicios.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar && event.getClickCount() == 2 && tablaServicios.getSelectionModel().getSelectedItem() != null) {
                 lblModalTitulo.setText("Editar Servicio");
                 mostrarFormulario();
             }
@@ -92,6 +101,7 @@ public class GestionServiciosController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!AuthService.tienePermiso("SERVICIO_GESTION")) return;
         limpiarFormulario();
         lblModalTitulo.setText("Nuevo Servicio");
         mostrarFormulario();
@@ -99,6 +109,7 @@ public class GestionServiciosController {
 
     @FXML
     public void mostrarFormulario() {
+        if (!AuthService.tienePermiso("SERVICIO_GESTION")) return;
         modalFormulario.setVisible(true);
         modalFormulario.setManaged(true);
     }
@@ -120,6 +131,7 @@ public class GestionServiciosController {
 
     @FXML
     private void guardarServicio() {
+        if (!AuthService.tienePermiso("SERVICIO_GESTION")) return;
         try {
             Integer idCliente = parsearIdCliente();
             String nombreServicio = campoNombreServicio.getText();
@@ -166,16 +178,19 @@ public class GestionServiciosController {
 
     @FXML
     private void activarServicio() {
+        if (!AuthService.tienePermiso("SERVICIO_GESTION")) return;
         cambiarEstadoServicio("ACTIVO");
     }
 
     @FXML
     private void desactivarServicio() {
+        if (!AuthService.tienePermiso("SERVICIO_GESTION")) return;
         cambiarEstadoServicio("INACTIVO");
     }
 
     @FXML
     private void eliminarServicio() {
+        if (!AuthService.tienePermiso("SERVICIO_GESTION")) return;
         if (servicioSeleccionado == null) {
             mostrarAlerta(Alert.AlertType.WARNING, "Selección requerida", "Selecciona un servicio de la tabla para eliminar.");
             return;
@@ -213,6 +228,11 @@ public class GestionServiciosController {
         } catch (RuntimeException e) {
             mostrarAlerta(Alert.AlertType.ERROR, "Error al cargar datos", "No se pudieron obtener los servicios: " + e.getMessage());
         }
+    }
+
+    private void configurarVisible(Button button, boolean visible) {
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 
     private void cambiarEstadoServicio(String nuevoEstado) {

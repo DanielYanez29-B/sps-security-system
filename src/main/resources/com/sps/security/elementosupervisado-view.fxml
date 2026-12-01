@@ -16,7 +16,7 @@
             <TextField fx:id="campoFiltroServicio" promptText="Filtrar por ID de servicio" prefWidth="180" styleClass="operativo-input"/>
             <Button text="Buscar" onAction="#filtrarPorServicio" styleClass="operativo-button,operativo-secondary"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo" text="+ Nuevo elemento" styleClass="operativo-button,operativo-primary"/>
+            <Button fx:id="btnNuevoElemento" onAction="#abrirFormularioNuevo" text="+ Nuevo elemento" styleClass="operativo-button,operativo-primary"/>
         </HBox>
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaElementos" styleClass="operativo-table" VBox.vgrow="ALWAYS">
@@ -49,8 +49,8 @@
             <HBox alignment="CENTER_RIGHT" spacing="8">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <Button onAction="#nuevoElemento" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button onAction="#desactivarElemento" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
-                <Button onAction="#eliminarElemento" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnDesactivarElemento" onAction="#desactivarElemento" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnEliminarElemento" onAction="#eliminarElemento" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
                 <Button fx:id="botonGuardar" onAction="#guardarElemento" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>
         </VBox>

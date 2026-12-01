@@ -17,7 +17,7 @@
 
         <HBox alignment="CENTER_LEFT" spacing="12.0">
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo"
+            <Button fx:id="btnNuevo" onAction="#abrirFormularioNuevo"
                     text="+ Nuevo cliente"
                     styleClass="operativo-button,operativo-primary"/>
         </HBox>

@@ -17,6 +17,7 @@ public class NotificacionesController {
 
     @FXML
     public void initialize() {
+        if (!AuthService.tienePermiso("NOTIFICACION_VER")) return;
         columnaFecha.setCellValueFactory(c -> text(c.getValue().getFechaHora()));
         columnaMensaje.setCellValueFactory(c -> text(c.getValue().getMensaje()));
         columnaLeida.setCellValueFactory(c -> text(Boolean.TRUE.equals(
@@ -26,6 +27,7 @@ public class NotificacionesController {
 
     @FXML
     private void marcarLeida() {
+        if (!AuthService.tienePermiso("NOTIFICACION_VER")) return;
         Notificacion seleccionada = tablaNotificaciones.getSelectionModel()
                 .getSelectedItem();
         if (seleccionada == null) {
@@ -38,6 +40,7 @@ public class NotificacionesController {
 
     @FXML
     private void marcarTodas() {
+        if (!AuthService.tienePermiso("NOTIFICACION_VER")) return;
         Usuario usuario = AuthService.getCurrentUser();
         if (usuario != null) {
             service.marcarTodasComoLeidas(usuario.getIdUsuario());
@@ -46,6 +49,7 @@ public class NotificacionesController {
     }
 
     private void cargar() {
+        if (!AuthService.tienePermiso("NOTIFICACION_VER")) return;
         Usuario usuario = AuthService.getCurrentUser();
         if (usuario != null) {
             tablaNotificaciones.getItems().setAll(

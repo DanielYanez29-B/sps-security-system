@@ -3,6 +3,7 @@ package com.sps.security.controller;
 
 import com.sps.security.model.users.Cliente;
 import com.sps.security.service.ClienteService;
+import com.sps.security.service.access_service.AuthService;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
@@ -61,9 +62,16 @@ public class GestionClientesController {
     @FXML private Button btnGuardar;
     @FXML private Button btnActualizar;
     @FXML private Button btnEliminar;
+    @FXML private Button btnNuevo;
 
     @FXML
     public void initialize() {
+        boolean puedeGestionar = AuthService.tienePermiso("CLIENTE_GESTION");
+        btnNuevo.setVisible(puedeGestionar);
+        btnNuevo.setManaged(puedeGestionar);
+        configurarVisible(btnGuardar, puedeGestionar);
+        configurarVisible(btnActualizar, puedeGestionar);
+        configurarVisible(btnEliminar, puedeGestionar);
         configurarTabla();
         cargarClientes();
 
@@ -76,7 +84,7 @@ public class GestionClientesController {
                 });
 
         tblClientes.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2
+            if (puedeGestionar && event.getClickCount() == 2
                     && tblClientes.getSelectionModel().getSelectedItem() != null) {
                 abrirFormularioEdicion();
             }
@@ -85,6 +93,7 @@ public class GestionClientesController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
         handleLimpiar();
         lblModalTitulo.setText("Nuevo Cliente");
         configurarBotonesFormulario(true);
@@ -92,22 +101,26 @@ public class GestionClientesController {
     }
 
     private void abrirFormularioEdicion() {
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
         lblModalTitulo.setText("Editar Cliente");
         configurarBotonesFormulario(false);
         mostrarFormulario();
     }
 
     private void configurarBotonesFormulario(boolean nuevo) {
-        btnGuardar.setVisible(nuevo);
-        btnGuardar.setManaged(nuevo);
-        btnActualizar.setVisible(!nuevo);
-        btnActualizar.setManaged(!nuevo);
-        btnEliminar.setVisible(!nuevo);
-        btnEliminar.setManaged(!nuevo);
+        configurarVisible(btnGuardar, nuevo);
+        configurarVisible(btnActualizar, !nuevo);
+        configurarVisible(btnEliminar, !nuevo);
+    }
+
+    private void configurarVisible(Button button, boolean visible) {
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 
     @FXML
     public void mostrarFormulario() {
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
         modalFormulario.setVisible(true);
         modalFormulario.setManaged(true);
     }
@@ -167,6 +180,7 @@ public class GestionClientesController {
 
     @FXML
     private void handleGuardar() {
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
         try {
             Cliente cliente = construirCliente(null);
 
@@ -193,6 +207,7 @@ public class GestionClientesController {
 
     @FXML
     private void handleActualizar() {
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
 
         if (clienteSeleccionado == null) {
             mostrarAlerta(
@@ -231,6 +246,7 @@ public class GestionClientesController {
 
     @FXML
     private void handleEliminar() {
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
 
         if (clienteSeleccionado == null) {
             mostrarAlerta(
