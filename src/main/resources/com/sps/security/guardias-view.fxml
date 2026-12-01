@@ -14,7 +14,7 @@
         </VBox>
         <HBox alignment="CENTER_LEFT">
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo" text="+ Nuevo guardia" styleClass="operativo-button,operativo-primary"/>
+            <Button fx:id="btnNuevoGuardia" onAction="#abrirFormularioNuevo" text="+ Nuevo guardia" styleClass="operativo-button,operativo-primary"/>
         </HBox>
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaGuardias" styleClass="operativo-table" VBox.vgrow="ALWAYS">
@@ -47,8 +47,8 @@
             <HBox alignment="CENTER_RIGHT" spacing="8">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <Button onAction="#nuevoGuardia" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button onAction="#desactivarGuardia" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
-                <Button onAction="#activarGuardia" text="Activar" styleClass="operativo-button,operativo-success"/>
+                <Button fx:id="btnDesactivarGuardia" onAction="#desactivarGuardia" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnActivarGuardia" onAction="#activarGuardia" text="Activar" styleClass="operativo-button,operativo-success"/>
                 <Button fx:id="botonGuardar" onAction="#guardarGuardia" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>
         </VBox>

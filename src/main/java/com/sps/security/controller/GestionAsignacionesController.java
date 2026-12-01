@@ -5,7 +5,10 @@ import com.sps.security.model.operative.Asignacion;
 import com.sps.security.model.operative.Guardia;
 import com.sps.security.model.operative.Jornada;
 import com.sps.security.model.operative.Servicio;
+import com.sps.security.model.users.Usuario;
+import com.sps.security.dao.impl.GuardiaDAOImpl;
 import com.sps.security.service.AsignacionService;
+import com.sps.security.service.access_service.AuthService;
 
 import javafx.beans.property.SimpleStringProperty;
 import javafx.fxml.FXML;
@@ -23,6 +26,7 @@ import javafx.scene.Scene;
 import javafx.stage.Modality;
 import javafx.stage.Stage;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import java.io.IOException;
 
 import java.time.LocalDate;
@@ -69,6 +73,9 @@ public class GestionAsignacionesController {
     private Button botonGuardar;
     @FXML private StackPane modalFormulario;
     @FXML private Label lblModalTitulo;
+    @FXML private Button btnNuevaAsignacion;
+    @FXML private Button btnEliminarAsignacion;
+    @FXML private VBox contenedorTabla;
 
     private final AsignacionService asignacionService =
             new AsignacionService();
@@ -77,6 +84,10 @@ public class GestionAsignacionesController {
             new ArrayList<>();
 
     private Asignacion asignacionSeleccionada;
+    private boolean puedeVerTodas;
+    private boolean puedeVerPropias;
+    private boolean puedeGestionar;
+    private Integer idGuardiaPropio;
 
     private record Opcion(
             Integer id,
@@ -90,6 +101,22 @@ public class GestionAsignacionesController {
 
     @FXML
     public void initialize() {
+        puedeVerTodas = AuthService.tienePermiso("ASIGNACION_VER");
+        puedeVerPropias = AuthService.tienePermiso("ASIGNACION_PROPIA_VER");
+        puedeGestionar = AuthService.tienePermiso("ASIGNACION_GESTION");
+        configurarVisible(btnNuevaAsignacion, puedeGestionar);
+        configurarVisible(botonGuardar, puedeGestionar);
+        configurarVisible(btnEliminarAsignacion, puedeGestionar);
+        configurarVisible(contenedorTabla, puedeVerTodas || puedeVerPropias);
+        if (!puedeVerTodas && puedeVerPropias) {
+            Usuario usuario = AuthService.getCurrentUser();
+            if (usuario != null) {
+                idGuardiaPropio = new GuardiaDAOImpl()
+                        .obtenerPorIdUsuario(usuario.getIdUsuario())
+                        .map(Guardia::getIdGuardia)
+                        .orElse(null);
+            }
+        }
 
         columnaId.setCellValueFactory(data ->
                 new SimpleStringProperty(
@@ -164,7 +191,7 @@ public class GestionAsignacionesController {
         cargarDatos();
 
         tablaAsignaciones.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && tablaAsignaciones.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar && event.getClickCount() == 2 && tablaAsignaciones.getSelectionModel().getSelectedItem() != null) {
                 lblModalTitulo.setText("Editar Asignación");
                 botonGuardar.setText("Actualizar asignación");
                 mostrarFormulario();
@@ -174,6 +201,7 @@ public class GestionAsignacionesController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!puedeGestionar) return;
         limpiarFormulario();
         lblModalTitulo.setText("Nueva Asignación");
         botonGuardar.setText("Guardar");
@@ -182,6 +210,7 @@ public class GestionAsignacionesController {
 
     @FXML
     public void mostrarFormulario() {
+        if (!puedeGestionar) return;
         modalFormulario.setVisible(true);
         modalFormulario.setManaged(true);
     }
@@ -325,6 +354,7 @@ public class GestionAsignacionesController {
 
     @FXML
     private void guardarAsignacion() {
+        if (!puedeGestionar) return;
 
         try {
 
@@ -421,6 +451,7 @@ public class GestionAsignacionesController {
 
     @FXML
     private void eliminarAsignacion() {
+        if (!puedeGestionar) return;
 
         if (asignacionSeleccionada == null) {
 
@@ -552,8 +583,12 @@ public class GestionAsignacionesController {
 
         try {
 
-            List<Asignacion> asignaciones =
-                    asignacionService.listarAsignaciones();
+            List<Asignacion> asignaciones = asignacionService.listarAsignaciones()
+                    .stream()
+                    .filter(asignacion -> puedeVerTodas
+                            || (puedeVerPropias && idGuardiaPropio != null
+                            && idGuardiaPropio.equals(asignacion.getIdGuardia())))
+                    .toList();
 
             todasLasAsignaciones.clear();
             todasLasAsignaciones.addAll(
@@ -632,5 +667,10 @@ public class GestionAsignacionesController {
         alerta.setContentText(mensaje);
 
         alerta.showAndWait();
+    }
+
+    private void configurarVisible(javafx.scene.Node node, boolean visible) {
+        node.setVisible(visible);
+        node.setManaged(visible);
     }
 }

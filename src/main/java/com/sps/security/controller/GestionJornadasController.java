@@ -3,6 +3,7 @@ package com.sps.security.controller;
 
 import com.sps.security.model.operative.Jornada;
 import com.sps.security.service.JornadaService;
+import com.sps.security.service.access_service.AuthService;
 
 import javafx.beans.property.SimpleObjectProperty;
 import javafx.beans.property.SimpleStringProperty;
@@ -32,6 +33,9 @@ public class GestionJornadasController {
     @FXML private Label lblModalTitulo;
     @FXML private Button btnGuardar;
     @FXML private Button btnActualizar;
+    @FXML private Button btnNuevo;
+    @FXML private Button btnDesactivar;
+    @FXML private Button btnActivar;
 
     private final JornadaService jornadaService =
             new JornadaService();
@@ -46,6 +50,12 @@ public class GestionJornadasController {
 
     @FXML
     public void initialize() {
+        boolean puedeGestionar = AuthService.tienePermiso("JORNADA_GESTION");
+        configurarVisible(btnNuevo, puedeGestionar);
+        configurarVisible(btnGuardar, puedeGestionar);
+        configurarVisible(btnActualizar, puedeGestionar);
+        configurarVisible(btnDesactivar, puedeGestionar);
+        configurarVisible(btnActivar, puedeGestionar);
 
         configurarTabla();
         cargarJornadas();
@@ -60,7 +70,7 @@ public class GestionJornadasController {
                 });
 
         tblJornadas.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && tblJornadas.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar && event.getClickCount() == 2 && tblJornadas.getSelectionModel().getSelectedItem() != null) {
                 abrirFormularioEdicion();
             }
         });
@@ -68,6 +78,7 @@ public class GestionJornadasController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!AuthService.tienePermiso("JORNADA_GESTION")) return;
         handleLimpiar();
         lblModalTitulo.setText("Nueva Jornada");
         configurarBotonesFormulario(true);
@@ -81,14 +92,13 @@ public class GestionJornadasController {
     }
 
     private void configurarBotonesFormulario(boolean nuevo) {
-        btnGuardar.setVisible(nuevo);
-        btnGuardar.setManaged(nuevo);
-        btnActualizar.setVisible(!nuevo);
-        btnActualizar.setManaged(!nuevo);
+        configurarVisible(btnGuardar, nuevo);
+        configurarVisible(btnActualizar, !nuevo);
     }
 
     @FXML
     public void mostrarFormulario() {
+        if (!AuthService.tienePermiso("JORNADA_GESTION")) return;
         modalFormulario.setVisible(true);
         modalFormulario.setManaged(true);
     }
@@ -153,6 +163,7 @@ public class GestionJornadasController {
 
     @FXML
     private void handleGuardar() {
+        if (!AuthService.tienePermiso("JORNADA_GESTION")) return;
 
         try {
             String nombre = txtNombre.getText();
@@ -190,6 +201,7 @@ public class GestionJornadasController {
 
     @FXML
     private void handleActualizar() {
+        if (!AuthService.tienePermiso("JORNADA_GESTION")) return;
 
         if (jornadaSeleccionada == null) {
             mostrarAlerta(
@@ -237,6 +249,7 @@ public class GestionJornadasController {
 
     @FXML
     private void handleDesactivar() {
+        if (!AuthService.tienePermiso("JORNADA_GESTION")) return;
 
         if (jornadaSeleccionada == null) {
             mostrarAlerta(
@@ -273,6 +286,7 @@ public class GestionJornadasController {
 
     @FXML
     private void handleActivar() {
+        if (!AuthService.tienePermiso("JORNADA_GESTION")) return;
 
         if (jornadaSeleccionada == null) {
             mostrarAlerta(
@@ -355,6 +369,11 @@ public class GestionJornadasController {
         return hora == null
                 ? ""
                 : hora.format(FORMATO_HORA);
+    }
+
+    private void configurarVisible(Button button, boolean visible) {
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 
     private void mostrarAlerta(

@@ -26,7 +26,7 @@
                 <ToggleButton fx:id="btnFiltroInactivos" onAction="#filtrarInactivos" styleClass="filter-pill" text="Inactivos" />
             </HBox>
             <Region HBox.hgrow="ALWAYS" />
-            <Button onAction="#abrirFormularioNuevo" styleClass="operativo-button, operativo-primary" text="+ Nuevo usuario" />
+            <Button fx:id="btnNuevoUsuario" onAction="#abrirFormularioNuevo" styleClass="operativo-button, operativo-primary" text="+ Nuevo usuario" />
         </HBox>
 
         <!-- Tarjeta con la Tabla -->

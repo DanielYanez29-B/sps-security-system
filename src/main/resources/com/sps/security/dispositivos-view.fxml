@@ -13,10 +13,10 @@
             <Label text="Administra los equipos asociados a los servicios." styleClass="operativo-subtitle"/>
         </VBox>
         <HBox alignment="CENTER_LEFT" spacing="12">
-            <Button text="Iniciar simulador" onAction="#iniciarSimulador" styleClass="operativo-button,operativo-secondary"/>
-            <Button text="Detener simulador" onAction="#detenerSimulador" styleClass="operativo-button,operativo-secondary"/>
+            <Button fx:id="btnIniciarSimulador" text="Iniciar simulador" onAction="#iniciarSimulador" styleClass="operativo-button,operativo-secondary"/>
+            <Button fx:id="btnDetenerSimulador" text="Detener simulador" onAction="#detenerSimulador" styleClass="operativo-button,operativo-secondary"/>
             <Region HBox.hgrow="ALWAYS"/>
-            <Button onAction="#abrirFormularioNuevo" text="+ Nuevo dispositivo" styleClass="operativo-button,operativo-primary"/>
+            <Button fx:id="btnNuevoDispositivo" onAction="#abrirFormularioNuevo" text="+ Nuevo dispositivo" styleClass="operativo-button,operativo-primary"/>
         </HBox>
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaDispositivos" styleClass="operativo-table" VBox.vgrow="ALWAYS">
@@ -40,16 +40,16 @@
                 <Button onAction="#ocultarFormulario" text="✕" styleClass="btn-close-modal"/>
             </HBox>
             <Separator/>
-            <VBox spacing="6"><Label text="Servicio" styleClass="operativo-label"/><ComboBox fx:id="campoServicio" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Número de serie" styleClass="operativo-label"/><TextField fx:id="campoSerie" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="MAC" styleClass="operativo-label"/><TextField fx:id="campoMac" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="IP" styleClass="operativo-label"/><TextField fx:id="campoIp" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Fabricante" styleClass="operativo-label"/><TextField fx:id="campoFabricante" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Instalación" styleClass="operativo-label"/><DatePicker fx:id="campoFecha" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
+            <VBox fx:id="campoServicioContenedor" spacing="6"><Label text="Servicio" styleClass="operativo-label"/><ComboBox fx:id="campoServicio" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
+            <VBox fx:id="campoSerieContenedor" spacing="6"><Label text="Número de serie" styleClass="operativo-label"/><TextField fx:id="campoSerie" styleClass="operativo-input"/></VBox>
+            <VBox fx:id="campoMacContenedor" spacing="6"><Label text="MAC" styleClass="operativo-label"/><TextField fx:id="campoMac" styleClass="operativo-input"/></VBox>
+            <VBox fx:id="campoIpContenedor" spacing="6"><Label text="IP" styleClass="operativo-label"/><TextField fx:id="campoIp" styleClass="operativo-input"/></VBox>
+            <VBox fx:id="campoFabricanteContenedor" spacing="6"><Label text="Fabricante" styleClass="operativo-label"/><TextField fx:id="campoFabricante" styleClass="operativo-input"/></VBox>
+            <VBox fx:id="campoFechaContenedor" spacing="6"><Label text="Instalación" styleClass="operativo-label"/><DatePicker fx:id="campoFecha" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
             <HBox alignment="CENTER_RIGHT" spacing="8">
                 <VBox.margin><Insets top="10"/></VBox.margin>
                 <Button onAction="#nuevo" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button onAction="#desactivar" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnDesactivarDispositivo" onAction="#desactivar" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
                 <Button fx:id="botonGuardar" onAction="#guardar" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>
         </VBox>

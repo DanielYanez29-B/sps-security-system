@@ -3,6 +3,7 @@ package com.sps.security.controller;
 
 import com.sps.security.model.operative.Guardia;
 import com.sps.security.service.GuardiaService;
+import com.sps.security.service.access_service.AuthService;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
@@ -61,6 +62,9 @@ public class GestionGuardiasController {
     private StackPane modalFormulario;
     @FXML
     private Label lblModalTitulo;
+    @FXML private Button btnNuevoGuardia;
+    @FXML private Button btnActivarGuardia;
+    @FXML private Button btnDesactivarGuardia;
 
     private final GuardiaService guardiaService =
             new GuardiaService();
@@ -69,6 +73,11 @@ public class GestionGuardiasController {
 
     @FXML
     public void initialize() {
+        boolean puedeGestionar = AuthService.tienePermiso("GUARDIA_GESTION");
+        configurarVisible(btnNuevoGuardia, puedeGestionar);
+        configurarVisible(botonGuardar, puedeGestionar);
+        configurarVisible(btnActivarGuardia, puedeGestionar);
+        configurarVisible(btnDesactivarGuardia, puedeGestionar);
 
         columnaId.setCellValueFactory(data ->
                 new SimpleStringProperty(
@@ -117,7 +126,7 @@ public class GestionGuardiasController {
                     }
                 });
         tablaGuardias.setOnMouseClicked(event -> {
-            if (event.getClickCount() == 2 && tablaGuardias.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar && event.getClickCount() == 2 && tablaGuardias.getSelectionModel().getSelectedItem() != null) {
                 lblModalTitulo.setText("Editar Guardia");
                 botonGuardar.setText("Actualizar guardia");
                 mostrarFormulario();
@@ -129,6 +138,7 @@ public class GestionGuardiasController {
 
     @FXML
     public void abrirFormularioNuevo() {
+        if (!AuthService.tienePermiso("GUARDIA_GESTION")) return;
         limpiarFormulario();
         lblModalTitulo.setText("Nuevo Guardia");
         botonGuardar.setText("Guardar");
@@ -137,6 +147,7 @@ public class GestionGuardiasController {
 
     @FXML
     public void mostrarFormulario() {
+        if (!AuthService.tienePermiso("GUARDIA_GESTION")) return;
         modalFormulario.setVisible(true);
         modalFormulario.setManaged(true);
     }
@@ -149,6 +160,7 @@ public class GestionGuardiasController {
 
     @FXML
     private void guardarGuardia() {
+        if (!AuthService.tienePermiso("GUARDIA_GESTION")) return;
 
         try {
             Integer idUsuario =
@@ -215,6 +227,7 @@ public class GestionGuardiasController {
 
     @FXML
     private void activarGuardia() {
+        if (!AuthService.tienePermiso("GUARDIA_GESTION")) return;
 
         if (guardiaSeleccionado == null) {
             mostrarMensaje(
@@ -254,6 +267,7 @@ public class GestionGuardiasController {
 
     @FXML
     private void desactivarGuardia() {
+        if (!AuthService.tienePermiso("GUARDIA_GESTION")) return;
 
         if (guardiaSeleccionado == null) {
             mostrarMensaje(
@@ -408,5 +422,10 @@ public class GestionGuardiasController {
         alerta.setContentText(mensaje);
 
         alerta.showAndWait();
+    }
+
+    private void configurarVisible(Button button, boolean visible) {
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 }

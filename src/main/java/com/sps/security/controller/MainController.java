@@ -1,6 +1,7 @@
 package com.sps.security.controller;
 
 import com.sps.security.model.enums.EstadoAlarma;
+import com.sps.security.service.access_service.AuthService;
 import com.sps.security.service.AlarmaService;
 import com.sps.security.util.AlarmaEventBus;
 import com.sps.security.util.NavigationService;
@@ -27,6 +28,7 @@ public class MainController {
     }
 
     private void mostrarAlarma(com.sps.security.model.telemetry.Alarma alarma) {
+        if (!AuthService.tienePermiso("ALARMA_VER")) return;
         Platform.runLater(() -> {
             colaAlarmas.add(alarma);
             mostrarSiguienteAlarma();
@@ -51,12 +53,18 @@ public class MainController {
                     ? "" : alarma.getDescripcion()));
             ButtonType atender = new ButtonType("Confirmar y atender");
             ButtonType falsa = new ButtonType("Falsa alarma");
-            alerta.getButtonTypes().setAll(atender, falsa, ButtonType.CANCEL);
+            if (AuthService.tienePermiso("ALARMA_GESTION")) {
+                alerta.getButtonTypes().setAll(atender, falsa, ButtonType.CANCEL);
+            } else {
+                alerta.getButtonTypes().setAll(ButtonType.OK);
+            }
             alerta.showAndWait().ifPresent(respuesta -> {
-                if (respuesta == atender) {
+                if (AuthService.tienePermiso("ALARMA_GESTION")
+                        && respuesta == atender) {
                     alarmaService.cambiarEstado(alarma.getIdAlarma(),
                             EstadoAlarma.ATENDIDA);
-                } else if (respuesta == falsa) {
+                } else if (AuthService.tienePermiso("ALARMA_GESTION")
+                        && respuesta == falsa) {
                     alarmaService.cambiarEstado(alarma.getIdAlarma(),
                             EstadoAlarma.FALSA_ALARMA);
                 }
