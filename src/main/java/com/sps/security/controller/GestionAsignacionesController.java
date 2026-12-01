@@ -1,12 +1,14 @@
 
 package com.sps.security.controller;
 
+import com.sps.security.dao.impl.GuardiaDAOImpl;
+import com.sps.security.dao.impl.JornadaDAOImpl;
+import com.sps.security.dao.impl.ServicioDAOImpl;
 import com.sps.security.model.operative.Asignacion;
 import com.sps.security.model.operative.Guardia;
 import com.sps.security.model.operative.Jornada;
 import com.sps.security.model.operative.Servicio;
 import com.sps.security.model.users.Usuario;
-import com.sps.security.dao.impl.GuardiaDAOImpl;
 import com.sps.security.service.AsignacionService;
 import com.sps.security.service.access_service.AuthService;
 
@@ -31,7 +33,9 @@ import java.io.IOException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public class GestionAsignacionesController {
@@ -79,6 +83,13 @@ public class GestionAsignacionesController {
 
     private final AsignacionService asignacionService =
             new AsignacionService();
+
+    private final GuardiaDAOImpl guardiaDAO = new GuardiaDAOImpl();
+    private final ServicioDAOImpl servicioDAO = new ServicioDAOImpl();
+    private final JornadaDAOImpl jornadaDAO = new JornadaDAOImpl();
+    private final Map<Integer, String> nombresGuardias = new HashMap<>();
+    private final Map<Integer, String> nombresServicios = new HashMap<>();
+    private final Map<Integer, String> nombresJornadas = new HashMap<>();
 
     private final List<Asignacion> todasLasAsignaciones =
             new ArrayList<>();
@@ -129,27 +140,27 @@ public class GestionAsignacionesController {
 
         columnaGuardia.setCellValueFactory(data ->
                 new SimpleStringProperty(
-                        String.valueOf(
-                                data.getValue()
-                                        .getIdGuardia()
+                        nombresGuardias.getOrDefault(
+                                data.getValue().getIdGuardia(),
+                                "Guardia no disponible"
                         )
                 )
         );
 
         columnaServicio.setCellValueFactory(data ->
                 new SimpleStringProperty(
-                        String.valueOf(
-                                data.getValue()
-                                        .getIdServicio()
+                        nombresServicios.getOrDefault(
+                                data.getValue().getIdServicio(),
+                                "Servicio no disponible"
                         )
                 )
         );
 
         columnaJornada.setCellValueFactory(data ->
                 new SimpleStringProperty(
-                        String.valueOf(
-                                data.getValue()
-                                        .getIdJornada()
+                        nombresJornadas.getOrDefault(
+                                data.getValue().getIdJornada(),
+                                "Jornada no disponible"
                         )
                 )
         );
@@ -278,6 +289,7 @@ public class GestionAsignacionesController {
     private void cargarDatos() {
 
         try {
+            cargarNombresCatalogos();
             cargarOpciones();
             cargarAsignaciones();
 
@@ -289,6 +301,22 @@ public class GestionAsignacionesController {
                     e.getMessage()
             );
         }
+    }
+
+    private void cargarNombresCatalogos() {
+        nombresGuardias.clear();
+        guardiaDAO.obtenerTodos().forEach(guardia ->
+                nombresGuardias.put(guardia.getIdGuardia(), guardia.toString()));
+
+        nombresServicios.clear();
+        servicioDAO.obtenerTodos().forEach(servicio ->
+                nombresServicios.put(
+                        servicio.getIdServicio(),
+                        servicio.getNombreServicio()));
+
+        nombresJornadas.clear();
+        jornadaDAO.obtenerTodos().forEach(jornada ->
+                nombresJornadas.put(jornada.getIdJornada(), jornada.getNombre()));
     }
 
     private void cargarOpciones() {

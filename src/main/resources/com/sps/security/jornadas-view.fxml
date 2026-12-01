@@ -19,7 +19,7 @@
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tblJornadas" styleClass="operativo-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="colId" text="ID" prefWidth="60"/>
+                    <TableColumn fx:id="colId" text="ID Jornada" prefWidth="60"/>
                     <TableColumn fx:id="colNombre" text="Nombre" prefWidth="180"/>
                     <TableColumn fx:id="colInicio" text="Inicio" prefWidth="100"/>
                     <TableColumn fx:id="colFin" text="Fin" prefWidth="100"/>

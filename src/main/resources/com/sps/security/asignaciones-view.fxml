@@ -23,7 +23,7 @@
         <VBox fx:id="contenedorTabla" styleClass="operativo-card" VBox.vgrow="ALWAYS">
             <TableView fx:id="tablaAsignaciones" styleClass="operativo-table" VBox.vgrow="ALWAYS">
                 <columns>
-                    <TableColumn fx:id="columnaId" text="ID" prefWidth="75"/>
+                    <TableColumn fx:id="columnaId" text="ID Asignación" prefWidth="75"/>
                     <TableColumn fx:id="columnaGuardia" text="Guardia" prefWidth="145"/>
                     <TableColumn fx:id="columnaServicio" text="Servicio" prefWidth="145"/>
                     <TableColumn fx:id="columnaJornada" text="Jornada" prefWidth="145"/>
