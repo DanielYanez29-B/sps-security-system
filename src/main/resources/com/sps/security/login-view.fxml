@@ -26,11 +26,8 @@
                 <Label text="SEGURIDAD PRIVADA" styleClass="logo-text-sub"/>
             </HBox>
 
-            <!-- Links de Navegación -->
             <HBox alignment="CENTER_RIGHT" spacing="25" styleClass="nav-links">
                 <Hyperlink text="Inicio" styleClass="nav-link, nav-link-active"/>
-                <Hyperlink text="Servicios" styleClass="nav-link"/>
-                <Hyperlink text="Contacto" styleClass="nav-link"/>
             </HBox>
         </HBox>
     </top>
@@ -87,24 +84,24 @@
                     <!-- Campo Usuario / Email -->
                     <VBox spacing="6">
                         <Label text="Email" styleClass="field-label"/>
-                        <TextField fx:id="txtEmail" promptText="Ingresa tu correo" styleClass="custom-input"/>
+                        <TextField fx:id="txtEmail" promptText="Ingresa tu correo" onAction="#autenticar" styleClass="custom-input"/>
                     </VBox>
 
                     <!-- Campo Contraseña -->
                     <VBox spacing="6">
                         <Label text="Contraseña" styleClass="field-label"/>
-                        <PasswordField fx:id="txtPassword" promptText="Ingresa tu contraseña" styleClass="custom-input"/>
+                        <PasswordField fx:id="txtPassword" promptText="Ingresa tu contraseña" onAction="#autenticar" styleClass="custom-input"/>
                     </VBox>
 
                     <!-- Mensaje de Error (si existe en tu lógica) -->
                     <Label fx:id="lblError" styleClass="error-label" visible="false" managed="false"/>
 
                     <!-- Botón Ingresar -->
-                    <Button onAction="#autenticar" text="INICIAR SESIÓN" maxWidth="Infinity" styleClass="btn-primary"/>
+                    <Button onAction="#autenticar" text="INICIAR SESIÓN" defaultButton="true" maxWidth="Infinity" styleClass="btn-primary"/>
 
                     <!-- Link Olvidé Contraseña -->
                     <HBox alignment="CENTER">
-                        <Hyperlink text="¿Olvidaste tu contraseña?" styleClass="link-forgot"/>
+                        <Hyperlink text="¿Olvidaste tu contraseña?" onAction="#mostrarAyudaContrasena" styleClass="link-forgot"/>
                     </HBox>
                 </VBox>
             </VBox>

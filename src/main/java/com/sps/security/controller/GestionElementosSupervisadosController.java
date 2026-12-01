@@ -1,8 +1,10 @@
 package com.sps.security.controller;
 
 import com.sps.security.model.enums.TipoElemento;
+import com.sps.security.model.operative.Servicio;
 import com.sps.security.model.supervised.ElementoSupervisado;
 import com.sps.security.service.ElementoSupervisadoService;
+import com.sps.security.service.ServicioService;
 import com.sps.security.service.access_service.AuthService;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.collections.FXCollections;
@@ -11,6 +13,7 @@ import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.control.cell.PropertyValueFactory;
 import javafx.scene.layout.StackPane;
+import javafx.util.StringConverter;
 
 import java.util.List;
 import java.util.Optional;
@@ -18,7 +21,7 @@ import java.util.Optional;
 public class GestionElementosSupervisadosController {
 
     @FXML
-    private TextField campoIdServicio;
+    private ComboBox<Servicio> campoIdServicio;
 
     @FXML
     private ComboBox<TipoElemento> comboTipoElemento;
@@ -60,7 +63,9 @@ public class GestionElementosSupervisadosController {
     private TableColumn<ElementoSupervisado, String> columnaEstado;
 
     private final ElementoSupervisadoService elementoService;
+    private final ServicioService servicioService;
     private final ObservableList<ElementoSupervisado> listaElementos;
+    private final ObservableList<Servicio> serviciosDisponibles;
     private ElementoSupervisado elementoSeleccionado;
     @FXML private StackPane modalFormulario;
     @FXML private Label lblModalTitulo;
@@ -70,7 +75,9 @@ public class GestionElementosSupervisadosController {
 
     public GestionElementosSupervisadosController() {
         this.elementoService = new ElementoSupervisadoService();
+        this.servicioService = new ServicioService();
         this.listaElementos = FXCollections.observableArrayList();
+        this.serviciosDisponibles = FXCollections.observableArrayList();
     }
 
     @FXML
@@ -81,6 +88,8 @@ public class GestionElementosSupervisadosController {
         configurarVisible(btnDesactivarElemento, puedeGestionar);
         configurarVisible(btnEliminarElemento, puedeGestionar);
         comboTipoElemento.setItems(FXCollections.observableArrayList(TipoElemento.values()));
+        configurarComboServicios();
+        cargarServiciosDisponibles();
 
         comboEstado.setItems(FXCollections.observableArrayList("ACTIVO", "INACTIVO"));
         comboEstado.setValue("ACTIVO");
@@ -104,6 +113,7 @@ public class GestionElementosSupervisadosController {
     @FXML
     public void abrirFormularioNuevo() {
         if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
+        cargarServiciosDisponibles();
         limpiarFormulario();
         lblModalTitulo.setText("Nuevo Elemento Supervisado");
         mostrarFormulario();
@@ -138,7 +148,11 @@ public class GestionElementosSupervisadosController {
     private void guardarElemento() {
         if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
         try {
-            Integer idServicio = parsearEntero(campoIdServicio.getText(), "Debe ingresar un ID de servicio válido.");
+            Servicio servicio = campoIdServicio.getValue();
+            if (servicio == null) {
+                throw new IllegalArgumentException("Debe seleccionar un ID de servicio válido.");
+            }
+            Integer idServicio = servicio.getIdServicio();
             TipoElemento tipo = comboTipoElemento.getValue();
             String identificador = campoIdentificador.getText();
             String descripcion = campoDescripcion.getText() != null && !campoDescripcion.getText().isBlank()
@@ -282,7 +296,10 @@ public class GestionElementosSupervisadosController {
             return;
         }
 
-        campoIdServicio.setText(elemento.getIdServicio() != null ? String.valueOf(elemento.getIdServicio()) : "");
+        campoIdServicio.setValue(serviciosDisponibles.stream()
+                .filter(servicio -> servicio.getIdServicio().equals(elemento.getIdServicio()))
+                .findFirst()
+                .orElse(null));
         comboTipoElemento.setValue(elemento.getTipoElemento());
         campoIdentificador.setText(elemento.getIdentificador());
         campoDescripcion.setText(elemento.getDescripcion() != null ? elemento.getDescripcion() : "");
@@ -292,7 +309,7 @@ public class GestionElementosSupervisadosController {
 
     private void limpiarFormulario() {
         elementoSeleccionado = null;
-        campoIdServicio.clear();
+        campoIdServicio.setValue(null);
         comboTipoElemento.setValue(null);
         campoIdentificador.clear();
         campoDescripcion.clear();
@@ -310,6 +327,40 @@ public class GestionElementosSupervisadosController {
         } catch (NumberFormatException e) {
             throw new IllegalArgumentException(mensajeError);
         }
+    }
+
+    private void cargarServiciosDisponibles() {
+        try {
+            List<Servicio> servicios = servicioService.listarServicios().stream()
+                    .filter(servicio -> servicio.getIdServicio() != null)
+                    .sorted((a, b) -> a.getIdServicio().compareTo(b.getIdServicio()))
+                    .toList();
+            serviciosDisponibles.setAll(servicios);
+        } catch (RuntimeException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al cargar servicios",
+                    "No se pudieron obtener los servicios disponibles: " + e.getMessage());
+        }
+    }
+
+    private void configurarComboServicios() {
+        campoIdServicio.setItems(serviciosDisponibles);
+        campoIdServicio.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Servicio servicio) {
+                return servicio == null || servicio.getNombreServicio() == null
+                        ? ""
+                        : servicio.getNombreServicio() + " (#" + servicio.getIdServicio() + ")";
+            }
+
+            @Override
+            public Servicio fromString(String texto) {
+                if (texto == null || texto.isBlank()) return null;
+                return serviciosDisponibles.stream()
+                        .filter(servicio -> toString(servicio).equals(texto))
+                        .findFirst()
+                        .orElse(null);
+            }
+        });
     }
 
     private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
