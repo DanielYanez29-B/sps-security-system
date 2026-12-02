@@ -5,7 +5,7 @@ import com.sps.security.util.NavigationService;
 import javafx.application.Platform;
 import javafx.event.ActionEvent;
 import javafx.fxml.FXML;
-import javafx.scene.control.Button;
+import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.PasswordField;
 import javafx.scene.control.TextField;
@@ -41,6 +41,16 @@ public class LoginController {
             NavigationService.getInstance().cargarVista("MainLayout.fxml");;
         }
     }
+
+    @FXML
+    private void mostrarAyudaContrasena() {
+        Alert alerta = new Alert(Alert.AlertType.INFORMATION);
+        alerta.setTitle("Recuperar contraseña");
+        alerta.setHeaderText(null);
+        alerta.setContentText("Contacta con tu supervisor o encargado de IT");
+        alerta.showAndWait();
+    }
+
     private void mostrarError(String mensaje) {
         // Platform.runLater asegura la actualización si la consulta corre en un hilo secundario/DB
         Platform.runLater(() -> {

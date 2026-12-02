@@ -25,6 +25,7 @@ public class GestionJornadasController {
     @FXML private TableColumn<Jornada, String> colInicio;
     @FXML private TableColumn<Jornada, String> colFin;
     @FXML private TableColumn<Jornada, String> colEstado;
+    @FXML private TableColumn<Jornada, Void> colAcciones;
 
     @FXML private TextField txtNombre;
     @FXML private TextField txtHoraInicio;
@@ -58,6 +59,7 @@ public class GestionJornadasController {
         configurarVisible(btnActivar, puedeGestionar);
 
         configurarTabla();
+        configurarColumnaAcciones(puedeGestionar);
         cargarJornadas();
 
         tblJornadas.getSelectionModel()
@@ -72,6 +74,32 @@ public class GestionJornadasController {
         tblJornadas.setOnMouseClicked(event -> {
             if (puedeGestionar && event.getClickCount() == 2 && tblJornadas.getSelectionModel().getSelectedItem() != null) {
                 abrirFormularioEdicion();
+            }
+        });
+    }
+
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        colAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar jornada"));
+                btnEditar.setOnAction(event -> {
+                    Jornada jornada = getTableRow().getItem();
+                    if (jornada == null) return;
+                    tblJornadas.getSelectionModel().select(jornada);
+                    jornadaSeleccionada = jornada;
+                    cargarFormulario(jornada);
+                    abrirFormularioEdicion();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
             }
         });
     }

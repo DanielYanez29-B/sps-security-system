@@ -24,6 +24,7 @@
                     <TableColumn fx:id="columnaRfc" text="RFC" prefWidth="165"/>
                     <TableColumn fx:id="columnaFecha" text="Fecha de ingreso" prefWidth="155"/>
                     <TableColumn fx:id="columnaEstado" text="Estado" prefWidth="110"/>
+                    <TableColumn fx:id="columnaAcciones" text="Acciones" minWidth="75.0" prefWidth="80.0" maxWidth="90.0" resizable="false"/>
                 </columns>
                 <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             </TableView>

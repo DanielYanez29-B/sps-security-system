@@ -61,42 +61,13 @@
                        VBox.vgrow="ALWAYS">
 
                 <columns>
-
-                    <TableColumn fx:id="colId"
-                                 prefWidth="70.0"
-                                 text="ID Cliente"/>
-
-                    <TableColumn fx:id="colNombre"
-                                 prefWidth="160.0"
-                                 text="Nombre"/>
-
-                    <TableColumn fx:id="colRfc"
-                                 prefWidth="120.0"
-                                 text="RFC"/>
-
-                    <TableColumn fx:id="colTelefono"
-                                 prefWidth="110.0"
-                                 text="Teléfono"/>
-
-                    <TableColumn fx:id="colEmail"
-                                 prefWidth="180.0"
-                                 text="Email"/>
-
-                    <TableColumn fx:id="colCiudad"
-                                 prefWidth="110.0"
-                                 text="Ciudad"/>
-
-                    <TableColumn fx:id="colEstado"
-                                 prefWidth="100.0"
-                                 text="Estado"/>
-
-                    <TableColumn fx:id="colAcciones"
-                                 minWidth="75.0"
-                                 maxWidth="90.0"
-                                 prefWidth="80.0"
-                                 resizable="false"
-                                 text="Acciones"/>
-
+                    <TableColumn fx:id="colId" prefWidth="45.0" text="ID Cliente"/>
+                    <TableColumn fx:id="colNombre" prefWidth="130.0" text="Nombre"/>
+                    <TableColumn fx:id="colRfc" prefWidth="100.0" text="RFC"/>
+                    <TableColumn fx:id="colTelefono" prefWidth="100.0" text="Teléfono"/>
+                    <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email"/>
+                    <TableColumn fx:id="colCiudad" prefWidth="100.0" text="Ciudad"/>
+                    <TableColumn fx:id="colAcciones" minWidth="75.0" prefWidth="80.0" maxWidth="90.0" resizable="false" text="Acciones"/>
                 </columns>
 
                 <columnResizePolicy>

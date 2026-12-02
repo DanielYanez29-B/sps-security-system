@@ -88,38 +88,13 @@
                        VBox.vgrow="ALWAYS">
 
                 <columns>
-
-                    <TableColumn fx:id="columnaId"
-                                 text="ID Elemento"
-                                 prefWidth="85.0"/>
-
-                    <TableColumn fx:id="columnaIdServicio"
-                                 text="ID Servicio"
-                                 prefWidth="95.0"/>
-
-                    <TableColumn fx:id="columnaTipo"
-                                 text="Tipo"
-                                 prefWidth="110.0"/>
-
-                    <TableColumn fx:id="columnaIdentificador"
-                                 text="Identificador"
-                                 prefWidth="150.0"/>
-
-                    <TableColumn fx:id="columnaDescripcion"
-                                 text="Descripción"
-                                 prefWidth="200.0"/>
-
-                    <TableColumn fx:id="columnaEstado"
-                                 text="Estado"
-                                 prefWidth="100.0"/>
-
-                    <TableColumn fx:id="columnaAcciones"
-                                 text="Acciones"
-                                 minWidth="75.0"
-                                 maxWidth="90.0"
-                                 prefWidth="80.0"
-                                 resizable="false"/>
-
+                    <TableColumn fx:id="columnaId" text="ID Elemento" prefWidth="60"/>
+                    <TableColumn fx:id="columnaIdServicio" text="ID Servicio" prefWidth="90"/>
+                    <TableColumn fx:id="columnaTipo" text="Tipo" prefWidth="120"/>
+                    <TableColumn fx:id="columnaIdentificador" text="Identificador" prefWidth="170"/>
+                    <TableColumn fx:id="columnaDescripcion" text="Descripción" prefWidth="230"/>
+                    <TableColumn fx:id="columnaEstado" text="Estado" prefWidth="100"/>
+                    <TableColumn fx:id="columnaAcciones" text="Acciones" minWidth="75.0" prefWidth="80.0" maxWidth="90.0" resizable="false"/>
                 </columns>
 
                 <columnResizePolicy>
@@ -167,110 +142,17 @@
             </HBox>
 
             <Separator/>
-
-            <!-- CAMPOS DEL FORMULARIO -->
-
-            <ScrollPane fitToWidth="true"
-                        hbarPolicy="NEVER"
-                        styleClass="modal-scroll">
-
-                <VBox spacing="10.0">
-
-                    <padding>
-                        <Insets right="6.0" bottom="4.0"/>
-                    </padding>
-
-                    <!-- ID SERVICIO -->
-
-                    <VBox spacing="4.0">
-
-                        <Label text="ID de servicio:"
-                               styleClass="operativo-label"/>
-
-                        <TextField fx:id="campoIdServicio"
-                                   promptText="Ingrese el ID del servicio"
-                                   styleClass="operativo-input"/>
-
-                    </VBox>
-
-                    <!-- TIPO DE ELEMENTO -->
-
-                    <VBox spacing="4.0">
-
-                        <Label text="Tipo de elemento:"
-                               styleClass="operativo-label"/>
-
-                        <ComboBox fx:id="comboTipoElemento"
-                                  promptText="Seleccionar tipo de elemento"
-                                  maxWidth="Infinity"
-                                  styleClass="operativo-input"/>
-
-                    </VBox>
-
-                    <!-- IDENTIFICADOR -->
-
-                    <VBox spacing="4.0">
-
-                        <Label text="Identificador:"
-                               styleClass="operativo-label"/>
-
-                        <TextField fx:id="campoIdentificador"
-                                   promptText="Identificador del elemento"
-                                   styleClass="operativo-input"/>
-
-                    </VBox>
-
-                    <!-- DESCRIPCIÓN -->
-
-                    <VBox spacing="4.0">
-
-                        <Label text="Descripción:"
-                               styleClass="operativo-label"/>
-
-                        <TextField fx:id="campoDescripcion"
-                                   promptText="Descripción del elemento"
-                                   styleClass="operativo-input"/>
-
-                    </VBox>
-
-                    <!-- ESTADO -->
-
-                    <CheckBox fx:id="chkEstadoActivo"
-                              text="Estado Activo"
-                              selected="true"
-                              styleClass="operativo-checkbox"/>
-
-                </VBox>
-
-            </ScrollPane>
-
-            <!-- BOTONES DEL FORMULARIO -->
-
-            <HBox alignment="CENTER_RIGHT" spacing="8.0">
-
-                <VBox.margin>
-                    <Insets top="6.0"/>
-                </VBox.margin>
-
-                <Button text="Limpiar"
-                        onAction="#nuevoElemento"
-                        styleClass="operativo-button,operativo-secondary"/>
-
-                <Button fx:id="btnEliminarElemento"
-                        text="Eliminar"
-                        onAction="#eliminarElemento"
-                        styleClass="operativo-button,operativo-danger"/>
-
-                <Button fx:id="btnActualizarElemento"
-                        text="Actualizar"
-                        onAction="#actualizarElemento"
-                        styleClass="operativo-button,operativo-primary"/>
-
-                <Button fx:id="botonGuardar"
-                        text="Guardar"
-                        onAction="#guardarElemento"
-                        styleClass="operativo-button,operativo-success"/>
-
+            <VBox spacing="6"><Label text="Servicio" styleClass="operativo-label"/><ComboBox fx:id="campoIdServicio" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
+            <VBox spacing="6"><Label text="Tipo de elemento" styleClass="operativo-label"/><ComboBox fx:id="comboTipoElemento" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
+            <VBox spacing="6"><Label text="Identificador" styleClass="operativo-label"/><TextField fx:id="campoIdentificador" styleClass="operativo-input"/></VBox>
+            <VBox spacing="6"><Label text="Descripción" styleClass="operativo-label"/><TextField fx:id="campoDescripcion" styleClass="operativo-input"/></VBox>
+            <VBox spacing="6"><Label text="Estado" styleClass="operativo-label"/><ComboBox fx:id="comboEstado" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
+            <HBox alignment="CENTER_RIGHT" spacing="8">
+                <VBox.margin><Insets top="10"/></VBox.margin>
+                <Button onAction="#nuevoElemento" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
+                <Button fx:id="btnDesactivarElemento" onAction="#desactivarElemento" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="btnEliminarElemento" onAction="#eliminarElemento" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
+                <Button fx:id="botonGuardar" onAction="#guardarElemento" text="Guardar" styleClass="operativo-button,operativo-primary"/>
             </HBox>
 
         </VBox>

@@ -8,7 +8,14 @@ import javafx.beans.property.ReadOnlyObjectWrapper;
 import javafx.beans.property.ReadOnlyStringWrapper;
 import javafx.collections.FXCollections;
 import javafx.fxml.FXML;
-import javafx.scene.control.*;
+import javafx.scene.control.Alert;
+import javafx.scene.control.Button;
+import javafx.scene.control.ButtonType;
+import javafx.scene.control.Label;
+import javafx.scene.control.TableColumn;
+import javafx.scene.control.TableView;
+import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;
 
 import java.util.List;
@@ -35,6 +42,9 @@ public class GestionClientesController {
     @FXML private ToggleButton btnFiltroTodos;
     @FXML private ToggleButton btnFiltroActivos;
     @FXML private ToggleButton btnFiltroInactivos;
+
+    @FXML
+    private TableColumn<Cliente, Void> colAcciones;
 
     // Campos del formulario
     @FXML private TextField txtNombre;
@@ -72,9 +82,7 @@ public class GestionClientesController {
 
         configurarFiltros();
         configurarTabla();
-        configurarColumnaEstado();
         configurarColumnaAcciones(puedeGestionar);
-
         cargarClientes();
 
         tblClientes.getSelectionModel()
@@ -201,15 +209,36 @@ public class GestionClientesController {
         );
     }
 
-    // COLUMNA ESTADO
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        colAcciones.setCellFactory(column -> new javafx.scene.control.TableCell<>() {
+            private final Button btnEditar = new Button("✎");
 
-    private void configurarColumnaEstado() {
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar cliente"));
+                btnEditar.setOnAction(event -> {
+                    Cliente cliente = getTableRow().getItem();
+                    if (cliente == null) return;
+                    clienteSeleccionado = cliente;
+                    tblClientes.getSelectionModel().select(cliente);
+                    cargarFormulario(cliente);
+                    abrirFormularioEdicion();
+                });
+            }
 
-        colEstado.setCellValueFactory(
-                dato -> new ReadOnlyStringWrapper(
-                        Boolean.TRUE.equals(
-                                dato.getValue().getEstadoActivo()
-                        ) ? "Activo" : "Inactivo"
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
+    }
+
+    private void cargarClientes() {
+        tblClientes.setItems(
+                FXCollections.observableArrayList(
+                        clienteService.listarClientes()
                 )
         );
 

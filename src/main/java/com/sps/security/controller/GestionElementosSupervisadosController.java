@@ -1,8 +1,10 @@
 package com.sps.security.controller;
 
 import com.sps.security.model.enums.TipoElemento;
+import com.sps.security.model.operative.Servicio;
 import com.sps.security.model.supervised.ElementoSupervisado;
 import com.sps.security.service.ElementoSupervisadoService;
+import com.sps.security.service.ServicioService;
 import com.sps.security.service.access_service.AuthService;
 
 import javafx.beans.property.ReadOnlyObjectWrapper;
@@ -12,13 +14,14 @@ import javafx.collections.ObservableList;
 import javafx.fxml.FXML;
 import javafx.scene.control.*;
 import javafx.scene.layout.StackPane;
+import javafx.util.StringConverter;
 
 import java.util.List;
 
 public class GestionElementosSupervisadosController {
 
-    private final ElementoSupervisadoService elementoService =
-            new ElementoSupervisadoService();
+    @FXML
+    private ComboBox<Servicio> campoIdServicio;
 
     private final ObservableList<ElementoSupervisado> listaElementos =
             FXCollections.observableArrayList();
@@ -191,22 +194,46 @@ public class GestionElementosSupervisadosController {
     }
 
     @FXML
-    private void limpiarFiltroServicio() {
+    private TableColumn<ElementoSupervisado, String> columnaEstado;
+    @FXML
+    private TableColumn<ElementoSupervisado, Void> columnaAcciones;
 
-        campoFiltroServicio.clear();
-        filtroIdServicio = null;
+    private final ElementoSupervisadoService elementoService;
+    private final ServicioService servicioService;
+    private final ObservableList<ElementoSupervisado> listaElementos;
+    private final ObservableList<Servicio> serviciosDisponibles;
+    private ElementoSupervisado elementoSeleccionado;
+    @FXML private StackPane modalFormulario;
+    @FXML private Label lblModalTitulo;
+    @FXML private Button btnNuevoElemento;
+    @FXML private Button btnDesactivarElemento;
+    @FXML private Button btnEliminarElemento;
 
-        actualizarTabla();
+    public GestionElementosSupervisadosController() {
+        this.elementoService = new ElementoSupervisadoService();
+        this.servicioService = new ServicioService();
+        this.listaElementos = FXCollections.observableArrayList();
+        this.serviciosDisponibles = FXCollections.observableArrayList();
     }
 
     // ACTUALIZAR TABLA
 
     @FXML
-    private void actualizarTabla() {
+    public void initialize() {
+        boolean puedeGestionar = AuthService.tienePermiso("ELEMENTO_GESTION");
+        configurarVisible(btnNuevoElemento, puedeGestionar);
+        configurarVisible(botonGuardar, puedeGestionar);
+        configurarVisible(btnDesactivarElemento, puedeGestionar);
+        configurarVisible(btnEliminarElemento, puedeGestionar);
+        comboTipoElemento.setItems(FXCollections.observableArrayList(TipoElemento.values()));
+        configurarComboServicios();
+        cargarServiciosDisponibles();
 
         try {
 
-            List<ElementoSupervisado> elementos;
+        configurarColumnas();
+        configurarColumnaAcciones(puedeGestionar);
+        tablaElementos.setItems(listaElementos);
 
             switch (filtroActual) {
 
@@ -409,7 +436,7 @@ public class GestionElementosSupervisadosController {
     public void abrirFormularioNuevo() {
 
         if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
-
+        cargarServiciosDisponibles();
         limpiarFormulario();
 
         lblModalTitulo.setText("Nuevo Elemento Supervisado");
@@ -481,7 +508,31 @@ public class GestionElementosSupervisadosController {
         tablaElementos.getSelectionModel().clearSelection();
     }
 
-    // GUARDAR ELEMENTO
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        columnaAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar elemento"));
+                btnEditar.setOnAction(event -> {
+                    ElementoSupervisado elemento = getTableRow().getItem();
+                    if (elemento == null) return;
+                    elementoSeleccionado = elemento;
+                    tablaElementos.getSelectionModel().select(elemento);
+                    lblModalTitulo.setText("Editar Elemento Supervisado");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
+    }
 
     @FXML
     private void guardarElemento() {
@@ -489,6 +540,38 @@ public class GestionElementosSupervisadosController {
         if (!AuthService.tienePermiso("ELEMENTO_GESTION")) return;
 
         try {
+            Servicio servicio = campoIdServicio.getValue();
+            if (servicio == null) {
+                throw new IllegalArgumentException("Debe seleccionar un ID de servicio válido.");
+            }
+            Integer idServicio = servicio.getIdServicio();
+            TipoElemento tipo = comboTipoElemento.getValue();
+            String identificador = campoIdentificador.getText();
+            String descripcion = campoDescripcion.getText() != null && !campoDescripcion.getText().isBlank()
+                    ? campoDescripcion.getText().trim()
+                    : null;
+            Boolean estadoActivo = "ACTIVO".equals(comboEstado.getValue());
+
+            if (elementoSeleccionado == null) {
+                ElementoSupervisado nuevoElemento = new ElementoSupervisado();
+                nuevoElemento.setIdServicio(idServicio);
+                nuevoElemento.setTipoElemento(tipo);
+                nuevoElemento.setIdentificador(identificador);
+                nuevoElemento.setDescripcion(descripcion);
+                nuevoElemento.setEstadoActivo(estadoActivo);
+
+                elementoService.registrarElemento(nuevoElemento);
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Registro exitoso", "El elemento supervisado se registró correctamente.");
+            } else {
+                elementoSeleccionado.setIdServicio(idServicio);
+                elementoSeleccionado.setTipoElemento(tipo);
+                elementoSeleccionado.setIdentificador(identificador);
+                elementoSeleccionado.setDescripcion(descripcion);
+                elementoSeleccionado.setEstadoActivo(estadoActivo);
+
+                elementoService.actualizarElemento(elementoSeleccionado);
+                mostrarAlerta(Alert.AlertType.INFORMATION, "Actualización exitosa", "El elemento supervisado se actualizó correctamente.");
+            }
 
             ElementoSupervisado elemento =
                     construirElemento(null);
@@ -654,11 +737,19 @@ public class GestionElementosSupervisadosController {
 
     private void limpiarFormulario() {
 
-        tablaElementos.getSelectionModel().clearSelection();
+        campoIdServicio.setValue(serviciosDisponibles.stream()
+                .filter(servicio -> servicio.getIdServicio().equals(elemento.getIdServicio()))
+                .findFirst()
+                .orElse(null));
+        comboTipoElemento.setValue(elemento.getTipoElemento());
+        campoIdentificador.setText(elemento.getIdentificador());
+        campoDescripcion.setText(elemento.getDescripcion() != null ? elemento.getDescripcion() : "");
+        comboEstado.setValue(Boolean.TRUE.equals(elemento.getEstadoActivo()) ? "ACTIVO" : "INACTIVO");
+        botonGuardar.setText("Actualizar elemento");
+    }
 
         elementoSeleccionado = null;
-
-        campoIdServicio.clear();
+        campoIdServicio.setValue(null);
         comboTipoElemento.setValue(null);
         campoIdentificador.clear();
         campoDescripcion.clear();
@@ -756,13 +847,41 @@ public class GestionElementosSupervisadosController {
         }
     }
 
-    // ALERTAS
+    private void cargarServiciosDisponibles() {
+        try {
+            List<Servicio> servicios = servicioService.listarServicios().stream()
+                    .filter(servicio -> servicio.getIdServicio() != null)
+                    .sorted((a, b) -> a.getIdServicio().compareTo(b.getIdServicio()))
+                    .toList();
+            serviciosDisponibles.setAll(servicios);
+        } catch (RuntimeException e) {
+            mostrarAlerta(Alert.AlertType.ERROR, "Error al cargar servicios",
+                    "No se pudieron obtener los servicios disponibles: " + e.getMessage());
+        }
+    }
 
-    private void mostrarAlerta(
-            Alert.AlertType tipo,
-            String titulo,
-            String mensaje) {
+    private void configurarComboServicios() {
+        campoIdServicio.setItems(serviciosDisponibles);
+        campoIdServicio.setConverter(new StringConverter<>() {
+            @Override
+            public String toString(Servicio servicio) {
+                return servicio == null || servicio.getNombreServicio() == null
+                        ? ""
+                        : servicio.getNombreServicio() + " (#" + servicio.getIdServicio() + ")";
+            }
 
+            @Override
+            public Servicio fromString(String texto) {
+                if (texto == null || texto.isBlank()) return null;
+                return serviciosDisponibles.stream()
+                        .filter(servicio -> toString(servicio).equals(texto))
+                        .findFirst()
+                        .orElse(null);
+            }
+        });
+    }
+
+    private void mostrarAlerta(Alert.AlertType tipo, String titulo, String mensaje) {
         Alert alerta = new Alert(tipo);
 
         alerta.setTitle(titulo);

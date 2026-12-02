@@ -138,7 +138,14 @@ public class GestionServiciosController {
     }
 
     @FXML
-    private void filtrarInactivos() {
+    private TableColumn<Servicio, String> columnaEstado;
+    @FXML
+    private TableColumn<Servicio, Void> columnaAcciones;
+    @FXML private StackPane modalFormulario;
+    @FXML private Label lblModalTitulo;
+    @FXML private Button btnNuevoServicio;
+    @FXML private Button btnDesactivarServicio;
+    @FXML private Button btnEliminarServicio;
 
         filtroActual = "INACTIVOS";
         btnFiltroInactivos.setSelected(true);
@@ -151,30 +158,9 @@ public class GestionServiciosController {
     @FXML
     private void actualizarTabla() {
 
-        try {
-
-            List<Servicio> servicios;
-
-            switch (filtroActual) {
-
-                case "ACTIVOS":
-                    servicios =
-                            servicioService.listarServiciosActivos();
-                    break;
-
-                case "INACTIVOS":
-                    servicios =
-                            servicioService.listarServiciosInactivos();
-                    break;
-
-                default:
-                    servicios =
-                            servicioService.listarServicios();
-                    break;
-            }
-
-            tablaServicios.getSelectionModel().clearSelection();
-            servicioSeleccionado = null;
+        configurarColumnas();
+        configurarColumnaAcciones(puedeGestionar);
+        tablaServicios.setItems(listaServicios);
 
             listaServicios.setAll(servicios);
 
@@ -407,7 +393,31 @@ public class GestionServiciosController {
         tablaServicios.getSelectionModel().clearSelection();
     }
 
-    // GUARDAR SERVICIO
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        columnaAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar servicio"));
+                btnEditar.setOnAction(event -> {
+                    Servicio servicio = getTableRow().getItem();
+                    if (servicio == null) return;
+                    servicioSeleccionado = servicio;
+                    tablaServicios.getSelectionModel().select(servicio);
+                    lblModalTitulo.setText("Editar Servicio");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
+    }
 
     @FXML
     private void guardarServicio() {

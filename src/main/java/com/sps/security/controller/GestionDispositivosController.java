@@ -16,6 +16,7 @@ import java.time.LocalDate;
 public class GestionDispositivosController {
     @FXML private TableView<Dispositivo> tablaDispositivos;
     @FXML private TableColumn<Dispositivo,String> columnaId, columnaSerie, columnaMac, columnaIp, columnaEstado;
+    @FXML private TableColumn<Dispositivo,Void> columnaAcciones;
     @FXML private ComboBox<Servicio> campoServicio;
     @FXML private TextField campoSerie, campoMac, campoIp, campoFabricante;
     @FXML private DatePicker campoFecha;
@@ -54,6 +55,29 @@ public class GestionDispositivosController {
         columnaMac.setCellValueFactory(c -> text(c.getValue().getMacAddress()));
         columnaIp.setCellValueFactory(c -> text(c.getValue().getIpAsignada()));
         columnaEstado.setCellValueFactory(c -> text(Boolean.TRUE.equals(c.getValue().getEstadoActividad()) ? "ACTIVO" : "INACTIVO"));
+        columnaAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar dispositivo"));
+                btnEditar.setOnAction(event -> {
+                    Dispositivo dispositivo = getTableRow().getItem();
+                    if (dispositivo == null) return;
+                    tablaDispositivos.getSelectionModel().select(dispositivo);
+                    seleccionar(dispositivo);
+                    lblModalTitulo.setText("Editar Dispositivo");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !(puedeGestionar || puedeConfigurar) ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
         campoServicio.setCellFactory(v -> new ListCell<>() { @Override protected void updateItem(Servicio s, boolean empty) { super.updateItem(s,empty); setText(empty || s==null ? null : s.getNombreServicio()+" (#"+s.getIdServicio()+")"); }});
         tablaDispositivos.getSelectionModel().selectedItemProperty().addListener((o,old,value) -> seleccionar(value));
         tablaDispositivos.setOnMouseClicked(event -> {
