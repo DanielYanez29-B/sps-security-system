@@ -1,4 +1,3 @@
-
 package com.sps.security.controller;
 
 import com.sps.security.model.users.Cliente;
@@ -19,33 +18,30 @@ import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;
 
+import java.util.List;
+
 public class GestionClientesController {
 
     private final ClienteService clienteService = new ClienteService();
 
     private Cliente clienteSeleccionado;
+    private String filtroActual = "TODOS";
 
     // Tabla
-    @FXML
-    private TableView<Cliente> tblClientes;
+    @FXML private TableView<Cliente> tblClientes;
+    @FXML private TableColumn<Cliente, Integer> colId;
+    @FXML private TableColumn<Cliente, String> colNombre;
+    @FXML private TableColumn<Cliente, String> colRfc;
+    @FXML private TableColumn<Cliente, String> colTelefono;
+    @FXML private TableColumn<Cliente, String> colEmail;
+    @FXML private TableColumn<Cliente, String> colCiudad;
+    @FXML private TableColumn<Cliente, String> colEstado;
+    @FXML private TableColumn<Cliente, Void> colAcciones;
 
-    @FXML
-    private TableColumn<Cliente, Integer> colId;
-
-    @FXML
-    private TableColumn<Cliente, String> colNombre;
-
-    @FXML
-    private TableColumn<Cliente, String> colRfc;
-
-    @FXML
-    private TableColumn<Cliente, String> colTelefono;
-
-    @FXML
-    private TableColumn<Cliente, String> colEmail;
-
-    @FXML
-    private TableColumn<Cliente, String> colCiudad;
+    // Filtros
+    @FXML private ToggleButton btnFiltroTodos;
+    @FXML private ToggleButton btnFiltroActivos;
+    @FXML private ToggleButton btnFiltroInactivos;
 
     @FXML
     private TableColumn<Cliente, Void> colAcciones;
@@ -61,8 +57,13 @@ public class GestionClientesController {
     @FXML private TextField txtCiudad;
     @FXML private TextField txtEstado;
     @FXML private TextField txtCp;
+    @FXML private CheckBox chkEstadoActivo;
+
+    // Modal
     @FXML private StackPane modalFormulario;
     @FXML private Label lblModalTitulo;
+
+    // Botones
     @FXML private Button btnGuardar;
     @FXML private Button btnActualizar;
     @FXML private Button btnEliminar;
@@ -70,12 +71,16 @@ public class GestionClientesController {
 
     @FXML
     public void initialize() {
-        boolean puedeGestionar = AuthService.tienePermiso("CLIENTE_GESTION");
-        btnNuevo.setVisible(puedeGestionar);
-        btnNuevo.setManaged(puedeGestionar);
+
+        boolean puedeGestionar =
+                AuthService.tienePermiso("CLIENTE_GESTION");
+
+        configurarVisible(btnNuevo, puedeGestionar);
         configurarVisible(btnGuardar, puedeGestionar);
         configurarVisible(btnActualizar, puedeGestionar);
         configurarVisible(btnEliminar, puedeGestionar);
+
+        configurarFiltros();
         configurarTabla();
         configurarColumnaAcciones(puedeGestionar);
         cargarClientes();
@@ -89,52 +94,81 @@ public class GestionClientesController {
                 });
 
         tblClientes.setOnMouseClicked(event -> {
-            if (puedeGestionar && event.getClickCount() == 2
-                    && tblClientes.getSelectionModel().getSelectedItem() != null) {
+            if (puedeGestionar
+                    && event.getClickCount() == 2
+                    && tblClientes.getSelectionModel()
+                    .getSelectedItem() != null) {
+
+                cargarFormulario(
+                        tblClientes.getSelectionModel().getSelectedItem()
+                );
+
                 abrirFormularioEdicion();
             }
         });
     }
 
-    @FXML
-    public void abrirFormularioNuevo() {
-        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
-        handleLimpiar();
-        lblModalTitulo.setText("Nuevo Cliente");
-        configurarBotonesFormulario(true);
-        mostrarFormulario();
-    }
+    // CONFIGURACIÓN DE FILTROS
 
-    private void abrirFormularioEdicion() {
-        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
-        lblModalTitulo.setText("Editar Cliente");
-        configurarBotonesFormulario(false);
-        mostrarFormulario();
-    }
+    private void configurarFiltros() {
 
-    private void configurarBotonesFormulario(boolean nuevo) {
-        configurarVisible(btnGuardar, nuevo);
-        configurarVisible(btnActualizar, !nuevo);
-        configurarVisible(btnEliminar, !nuevo);
-    }
+        ToggleGroup grupoFiltros = new ToggleGroup();
 
-    private void configurarVisible(Button button, boolean visible) {
-        button.setVisible(visible);
-        button.setManaged(visible);
+        btnFiltroTodos.setToggleGroup(grupoFiltros);
+        btnFiltroActivos.setToggleGroup(grupoFiltros);
+        btnFiltroInactivos.setToggleGroup(grupoFiltros);
+
+        btnFiltroTodos.setSelected(true);
     }
 
     @FXML
-    public void mostrarFormulario() {
-        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
-        modalFormulario.setVisible(true);
-        modalFormulario.setManaged(true);
+    private void filtrarTodos() {
+        filtroActual = "TODOS";
+        btnFiltroTodos.setSelected(true);
+        cargarClientes();
     }
 
     @FXML
-    public void ocultarFormulario() {
-        modalFormulario.setVisible(false);
-        modalFormulario.setManaged(false);
+    private void filtrarActivos() {
+        filtroActual = "ACTIVOS";
+        btnFiltroActivos.setSelected(true);
+        cargarClientes();
     }
+
+    @FXML
+    private void filtrarInactivos() {
+        filtroActual = "INACTIVOS";
+        btnFiltroInactivos.setSelected(true);
+        cargarClientes();
+    }
+
+    private void cargarClientes() {
+
+        List<Cliente> clientes;
+
+        switch (filtroActual) {
+            case "ACTIVOS":
+                clientes = clienteService.listarClientesActivos();
+                break;
+
+            case "INACTIVOS":
+                clientes = clienteService.listarClientesInactivos();
+                break;
+
+            default:
+                clientes = clienteService.listarClientes();
+                break;
+        }
+
+        tblClientes.getSelectionModel().clearSelection();
+        clienteSeleccionado = null;
+
+        tblClientes.setItems(
+                FXCollections.observableArrayList(clientes)
+        );
+    }
+
+    // CONFIGURACIÓN DE TABLA
 
     private void configurarTabla() {
 
@@ -207,12 +241,166 @@ public class GestionClientesController {
                         clienteService.listarClientes()
                 )
         );
+
+        colEstado.setCellFactory(columna -> new TableCell<>() {
+
+            @Override
+            protected void updateItem(String estado, boolean empty) {
+
+                super.updateItem(estado, empty);
+
+                if (empty || estado == null) {
+                    setText(null);
+                    setGraphic(null);
+                    setStyle("");
+                    return;
+                }
+
+                setText("● " + estado);
+
+                if ("Activo".equals(estado)) {
+                    setStyle(
+                            "-fx-text-fill: #22c55e;" +
+                                    "-fx-font-weight: bold;"
+                    );
+                } else {
+                    setStyle(
+                            "-fx-text-fill: #ef4444;" +
+                                    "-fx-font-weight: bold;"
+                    );
+                }
+            }
+        });
+    }
+
+    // COLUMNA ACCIONES
+
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+
+        colAcciones.setVisible(puedeGestionar);
+        colAcciones.setSortable(false);
+
+        colAcciones.setCellFactory(columna -> new TableCell<>() {
+
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().addAll(
+                        "operativo-button",
+                        "operativo-secondary"
+                );
+
+                btnEditar.setTooltip(
+                        new Tooltip("Editar cliente")
+                );
+
+                btnEditar.setOnAction(event -> {
+
+                    if (!AuthService.tienePermiso("CLIENTE_GESTION")) {
+                        return;
+                    }
+
+                    Cliente cliente = getTableRow().getItem();
+
+                    if (cliente != null) {
+
+                        tblClientes.getSelectionModel().select(cliente);
+
+                        cargarFormulario(cliente);
+                        abrirFormularioEdicion();
+                    }
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+
+                super.updateItem(item, empty);
+
+                setText(null);
+
+                if (empty || !puedeGestionar) {
+                    setGraphic(null);
+                } else {
+                    setGraphic(btnEditar);
+                    setStyle("-fx-alignment: CENTER;");
+                }
+            }
+        });
+    }
+
+    // FORMULARIO MODAL
+
+    @FXML
+    public void abrirFormularioNuevo() {
+
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
+
+        clienteSeleccionado = null;
+        handleLimpiar();
+
+        lblModalTitulo.setText("Nuevo Cliente");
+
+        configurarBotonesFormulario(true);
+        mostrarFormulario();
+    }
+
+    private void abrirFormularioEdicion() {
+
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
+
+        if (clienteSeleccionado == null) return;
+
+        lblModalTitulo.setText("Editar Cliente");
+
+        configurarBotonesFormulario(false);
+        mostrarFormulario();
+    }
+
+    private void configurarBotonesFormulario(boolean nuevo) {
+
+        boolean puedeGestionar =
+                AuthService.tienePermiso("CLIENTE_GESTION");
+
+        configurarVisible(btnGuardar, nuevo && puedeGestionar);
+        configurarVisible(btnActualizar, !nuevo && puedeGestionar);
+        configurarVisible(btnEliminar, !nuevo && puedeGestionar);
+    }
+
+    private void configurarVisible(Button button, boolean visible) {
+
+        button.setVisible(visible);
+        button.setManaged(visible);
     }
 
     @FXML
-    private void handleGuardar() {
+    public void mostrarFormulario() {
+
         if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
+
+        modalFormulario.setVisible(true);
+        modalFormulario.setManaged(true);
+    }
+
+    @FXML
+    public void ocultarFormulario() {
+
+        modalFormulario.setVisible(false);
+        modalFormulario.setManaged(false);
+
+        clienteSeleccionado = null;
+        tblClientes.getSelectionModel().clearSelection();
+    }
+
+    // GUARDAR CLIENTE
+
+    @FXML
+    private void handleGuardar() {
+
+        if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
+
         try {
+
             Cliente cliente = construirCliente(null);
 
             clienteService.registrarCliente(cliente);
@@ -223,11 +411,11 @@ public class GestionClientesController {
                     "Cliente registrado correctamente."
             );
 
-            cargarClientes();
-            handleLimpiar();
             ocultarFormulario();
+            cargarClientes();
 
         } catch (Exception e) {
+
             mostrarAlerta(
                     Alert.AlertType.ERROR,
                     "Error al guardar",
@@ -236,20 +424,26 @@ public class GestionClientesController {
         }
     }
 
+    // ACTUALIZAR CLIENTE
+
     @FXML
     private void handleActualizar() {
+
         if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
 
         if (clienteSeleccionado == null) {
+
             mostrarAlerta(
                     Alert.AlertType.WARNING,
                     "Aviso",
                     "Selecciona un cliente de la tabla."
             );
+
             return;
         }
 
         try {
+
             Cliente cliente = construirCliente(
                     clienteSeleccionado.getIdcliente()
             );
@@ -262,11 +456,11 @@ public class GestionClientesController {
                     "Cliente actualizado correctamente."
             );
 
-            cargarClientes();
-            handleLimpiar();
             ocultarFormulario();
+            cargarClientes();
 
         } catch (Exception e) {
+
             mostrarAlerta(
                     Alert.AlertType.ERROR,
                     "Error al actualizar",
@@ -275,23 +469,31 @@ public class GestionClientesController {
         }
     }
 
+    // ELIMINAR CLIENTE
+
     @FXML
     private void handleEliminar() {
+
         if (!AuthService.tienePermiso("CLIENTE_GESTION")) return;
 
         if (clienteSeleccionado == null) {
+
             mostrarAlerta(
                     Alert.AlertType.WARNING,
                     "Aviso",
                     "Selecciona un cliente de la tabla."
             );
+
             return;
         }
 
-        Alert confirmacion = new Alert(Alert.AlertType.CONFIRMATION);
+        Alert confirmacion = new Alert(
+                Alert.AlertType.CONFIRMATION
+        );
 
         confirmacion.setTitle("Confirmar eliminación");
         confirmacion.setHeaderText(null);
+
         confirmacion.setContentText(
                 "¿Estás seguro de eliminar al cliente "
                         + clienteSeleccionado.getNombre() + "?"
@@ -301,6 +503,7 @@ public class GestionClientesController {
                 == ButtonType.OK) {
 
             try {
+
                 clienteService.eliminarCliente(clienteSeleccionado);
 
                 mostrarAlerta(
@@ -309,11 +512,11 @@ public class GestionClientesController {
                         "Cliente eliminado correctamente."
                 );
 
-                cargarClientes();
-                handleLimpiar();
                 ocultarFormulario();
+                cargarClientes();
 
             } catch (Exception e) {
+
                 mostrarAlerta(
                         Alert.AlertType.ERROR,
                         "Error al eliminar",
@@ -322,6 +525,8 @@ public class GestionClientesController {
             }
         }
     }
+
+    // LIMPIAR FORMULARIO
 
     @FXML
     private void handleLimpiar() {
@@ -337,10 +542,10 @@ public class GestionClientesController {
         txtEstado.clear();
         txtCp.clear();
 
-        clienteSeleccionado = null;
-
-        tblClientes.getSelectionModel().clearSelection();
+        chkEstadoActivo.setSelected(true);
     }
+
+    // CONSTRUIR OBJETO CLIENTE
 
     private Cliente construirCliente(Integer id) {
 
@@ -356,14 +561,23 @@ public class GestionClientesController {
                 obtenerTexto(txtColonia),
                 obtenerTexto(txtCiudad),
                 obtenerTexto(txtEstado),
-                obtenerTexto(txtCp)
+                obtenerTexto(txtCp),
+                chkEstadoActivo.isSelected()
         );
     }
 
     private String obtenerTexto(TextField campo) {
-        String texto = campo.getText().trim();
-        return texto.isEmpty() ? null : texto;
+
+        String texto = campo.getText();
+
+        if (texto == null || texto.isBlank()) {
+            return null;
+        }
+
+        return texto.trim();
     }
+
+    // CARGAR DATOS DEL CLIENTE
 
     private void cargarFormulario(Cliente cliente) {
 
@@ -379,19 +593,31 @@ public class GestionClientesController {
         txtCiudad.setText(cliente.getCiudad());
         txtEstado.setText(cliente.getEstado());
         txtCp.setText(cliente.getCp());
+
+        chkEstadoActivo.setSelected(
+                Boolean.TRUE.equals(cliente.getEstadoActivo())
+        );
     }
+
+    // ALERTAS
 
     private void mostrarAlerta(
             Alert.AlertType tipo,
             String titulo,
             String mensaje
     ) {
+
         Alert alerta = new Alert(tipo);
+
         alerta.setTitle(titulo);
         alerta.setHeaderText(null);
+
         alerta.setContentText(
-                mensaje == null ? "Ha ocurrido un error." : mensaje
+                mensaje == null
+                        ? "Ha ocurrido un error."
+                        : mensaje
         );
+
         alerta.showAndWait();
     }
 }
