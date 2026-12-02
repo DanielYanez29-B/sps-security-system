@@ -1,4 +1,3 @@
-
 package com.sps.security.service;
 
 import com.sps.security.dao.ServicioDAO;
@@ -7,6 +6,7 @@ import com.sps.security.model.operative.Servicio;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 public class ServicioService {
 
@@ -20,15 +20,27 @@ public class ServicioService {
         this.servicioDAO = servicioDAO;
     }
 
+    // Listar todos los servicios
     public List<Servicio> listarServicios() {
         return servicioDAO.obtenerTodos();
     }
 
+    // Listar servicios activos
     public List<Servicio> listarServiciosActivos() {
         return servicioDAO.obtenerServiciosActivos();
     }
 
+    // Listar servicios inactivos
+    public List<Servicio> listarServiciosInactivos() {
+        return servicioDAO.obtenerTodos()
+                .stream()
+                .filter(servicio ->
+                        "INACTIVO".equalsIgnoreCase(servicio.getEstado()))
+                .collect(Collectors.toList());
+    }
+
     public Optional<Servicio> buscarServicioPorId(Integer id) {
+
         if (id == null) {
             throw new IllegalArgumentException(
                     "Debe proporcionar el ID del servicio."
@@ -39,10 +51,12 @@ public class ServicioService {
     }
 
     public void registrarServicio(Servicio servicio) {
+
         validarServicio(servicio);
 
         if (servicio.getEstado() == null
                 || servicio.getEstado().isBlank()) {
+
             servicio.setEstado("ACTIVO");
         }
 
@@ -56,6 +70,7 @@ public class ServicioService {
     }
 
     public void actualizarServicio(Servicio servicio) {
+
         if (servicio == null || servicio.getIdServicio() == null) {
             throw new IllegalArgumentException(
                     "Se requiere el ID del servicio para actualizar."
@@ -74,6 +89,7 @@ public class ServicioService {
     }
 
     public void eliminarServicio(Servicio servicio) {
+
         if (servicio == null || servicio.getIdServicio() == null) {
             throw new IllegalArgumentException(
                     "Debe seleccionar un servicio válido para eliminar."
@@ -90,6 +106,7 @@ public class ServicioService {
     }
 
     private void validarServicio(Servicio servicio) {
+
         if (servicio == null) {
             throw new IllegalArgumentException(
                     "El servicio no puede ser nulo."
@@ -104,6 +121,7 @@ public class ServicioService {
 
         if (servicio.getNombreServicio() == null
                 || servicio.getNombreServicio().isBlank()) {
+
             throw new IllegalArgumentException(
                     "El nombre del servicio es obligatorio."
             );
@@ -111,6 +129,7 @@ public class ServicioService {
 
         if (servicio.getDireccion() == null
                 || servicio.getDireccion().isBlank()) {
+
             throw new IllegalArgumentException(
                     "La dirección del servicio es obligatoria."
             );

@@ -9,117 +9,321 @@
            fx:controller="com.sps.security.controller.GestionClientesController"
            styleClass="view-root">
 
+    <!-- CAPA 1: ÁREA DE CONTENIDO -->
     <VBox spacing="18.0" styleClass="operativo-content">
+
+        <!-- Encabezado -->
         <VBox spacing="4.0">
-            <Label text="Gestión de Clientes" styleClass="operativo-title"/>
-            <Label text="Gestiona y consulta la información de tus clientes." styleClass="operativo-subtitle"/>
+            <Label text="Gestión de Clientes"
+                   styleClass="operativo-title"/>
+
+            <Label text="Gestiona y consulta la información de tus clientes."
+                   styleClass="operativo-subtitle"/>
         </VBox>
 
+        <!-- Barra de filtros -->
         <HBox alignment="CENTER_LEFT" spacing="12.0">
+
+            <HBox spacing="6.0" styleClass="filter-bar">
+
+                <ToggleButton fx:id="btnFiltroTodos"
+                              selected="true"
+                              onAction="#filtrarTodos"
+                              styleClass="filter-pill"
+                              text="Todos"/>
+
+                <ToggleButton fx:id="btnFiltroActivos"
+                              onAction="#filtrarActivos"
+                              styleClass="filter-pill"
+                              text="Activos"/>
+
+                <ToggleButton fx:id="btnFiltroInactivos"
+                              onAction="#filtrarInactivos"
+                              styleClass="filter-pill"
+                              text="Inactivos"/>
+
+            </HBox>
+
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnNuevo" onAction="#abrirFormularioNuevo"
+
+            <Button fx:id="btnNuevo"
+                    onAction="#abrirFormularioNuevo"
                     text="+ Nuevo cliente"
                     styleClass="operativo-button,operativo-primary"/>
+
         </HBox>
 
+        <!-- Tabla de clientes -->
         <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
-            <TableView fx:id="tblClientes" styleClass="operativo-table" VBox.vgrow="ALWAYS">
+
+            <TableView fx:id="tblClientes"
+                       styleClass="operativo-table"
+                       VBox.vgrow="ALWAYS">
+
                 <columns>
-                    <TableColumn fx:id="colId" prefWidth="45.0" text="ID Cliente"/>
-                    <TableColumn fx:id="colNombre" prefWidth="130.0" text="Nombre"/>
-                    <TableColumn fx:id="colRfc" prefWidth="100.0" text="RFC"/>
-                    <TableColumn fx:id="colTelefono" prefWidth="100.0" text="Teléfono"/>
-                    <TableColumn fx:id="colEmail" prefWidth="150.0" text="Email"/>
-                    <TableColumn fx:id="colCiudad" prefWidth="100.0" text="Ciudad"/>
+
+                    <TableColumn fx:id="colId"
+                                 prefWidth="70.0"
+                                 text="ID Cliente"/>
+
+                    <TableColumn fx:id="colNombre"
+                                 prefWidth="160.0"
+                                 text="Nombre"/>
+
+                    <TableColumn fx:id="colRfc"
+                                 prefWidth="120.0"
+                                 text="RFC"/>
+
+                    <TableColumn fx:id="colTelefono"
+                                 prefWidth="110.0"
+                                 text="Teléfono"/>
+
+                    <TableColumn fx:id="colEmail"
+                                 prefWidth="180.0"
+                                 text="Email"/>
+
+                    <TableColumn fx:id="colCiudad"
+                                 prefWidth="110.0"
+                                 text="Ciudad"/>
+
+                    <TableColumn fx:id="colEstado"
+                                 prefWidth="100.0"
+                                 text="Estado"/>
+
+                    <TableColumn fx:id="colAcciones"
+                                 minWidth="75.0"
+                                 maxWidth="90.0"
+                                 prefWidth="80.0"
+                                 resizable="false"
+                                 text="Acciones"/>
+
                 </columns>
+
                 <columnResizePolicy>
                     <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
                 </columnResizePolicy>
+
+                <placeholder>
+                    <Label text="No hay clientes para mostrar."
+                           styleClass="operativo-subtitle"/>
+                </placeholder>
+
             </TableView>
+
         </VBox>
+
     </VBox>
 
-    <StackPane fx:id="modalFormulario" managed="false" visible="false" styleClass="modal-backdrop">
-        <VBox maxWidth="540.0" spacing="12.0" styleClass="modal-card">
-            <!-- Encabezado fijo -->
+    <!-- CAPA 2: FORMULARIO MODAL -->
+    <StackPane fx:id="modalFormulario"
+               managed="false"
+               visible="false"
+               styleClass="modal-backdrop">
+
+        <VBox maxWidth="540.0"
+              spacing="12.0"
+              styleClass="modal-card">
+
+            <!-- Encabezado del formulario -->
             <HBox alignment="CENTER_LEFT">
-                <Label fx:id="lblModalTitulo" text="Nuevo Cliente" styleClass="operativo-card-title"/>
+
+                <Label fx:id="lblModalTitulo"
+                       text="Nuevo Cliente"
+                       styleClass="operativo-card-title"/>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button onAction="#ocultarFormulario" text="✕" styleClass="btn-close-modal"/>
+
+                <Button onAction="#ocultarFormulario"
+                        text="✕"
+                        styleClass="btn-close-modal"/>
+
             </HBox>
+
             <Separator/>
 
             <!-- Cuerpo deslizable -->
-            <ScrollPane fitToWidth="true" hbarPolicy="NEVER" styleClass="modal-scroll">
+            <ScrollPane fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="modal-scroll">
+
                 <VBox spacing="10.0">
+
                     <padding>
                         <Insets right="6.0" bottom="4.0"/>
                     </padding>
 
+                    <!-- Nombre -->
                     <VBox spacing="4.0">
-                        <Label text="Nombre o razón social:" styleClass="operativo-label"/>
-                        <TextField fx:id="txtNombre" promptText="Nombre del cliente" styleClass="operativo-input"/>
+
+                        <Label text="Nombre o razón social:"
+                               styleClass="operativo-label"/>
+
+                        <TextField fx:id="txtNombre"
+                                   promptText="Nombre del cliente"
+                                   styleClass="operativo-input"/>
+
                     </VBox>
 
+                    <!-- RFC y teléfono -->
                     <HBox spacing="12.0">
+
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                            <Label text="RFC:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtRfc" promptText="RFC" styleClass="operativo-input"/>
+
+                            <Label text="RFC:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtRfc"
+                                       promptText="RFC"
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                            <Label text="Teléfono:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtTelefono" promptText="Teléfono" styleClass="operativo-input"/>
+
+                            <Label text="Teléfono:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtTelefono"
+                                       promptText="Teléfono"
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                     </HBox>
 
+                    <!-- Email -->
                     <VBox spacing="4.0">
-                        <Label text="Email:" styleClass="operativo-label"/>
-                        <TextField fx:id="txtEmail" promptText="correo@ejemplo.com" styleClass="operativo-input"/>
+
+                        <Label text="Email:"
+                               styleClass="operativo-label"/>
+
+                        <TextField fx:id="txtEmail"
+                                   promptText="correo@ejemplo.com"
+                                   styleClass="operativo-input"/>
+
                     </VBox>
 
+                    <!-- Calle y número exterior -->
                     <HBox spacing="12.0">
+
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                            <Label text="Calle:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtCalle" promptText="Calle" styleClass="operativo-input"/>
+
+                            <Label text="Calle:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtCalle"
+                                       promptText="Calle"
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                         <VBox spacing="4.0" prefWidth="140.0">
-                            <Label text="Número exterior:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtNumExt" promptText="Núm. ext." styleClass="operativo-input"/>
+
+                            <Label text="Número exterior:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtNumExt"
+                                       promptText="Núm. ext."
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                     </HBox>
 
+                    <!-- Colonia y código postal -->
                     <HBox spacing="12.0">
+
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                            <Label text="Colonia:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtColonia" promptText="Colonia" styleClass="operativo-input"/>
+
+                            <Label text="Colonia:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtColonia"
+                                       promptText="Colonia"
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                         <VBox spacing="4.0" prefWidth="140.0">
-                            <Label text="Código postal:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtCp" promptText="C.P." styleClass="operativo-input"/>
+
+                            <Label text="Código postal:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtCp"
+                                       promptText="C.P."
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                     </HBox>
 
+                    <!-- Ciudad y estado geográfico -->
                     <HBox spacing="12.0">
+
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                            <Label text="Ciudad:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtCiudad" promptText="Ciudad" styleClass="operativo-input"/>
+
+                            <Label text="Ciudad:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtCiudad"
+                                       promptText="Ciudad"
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                         <VBox spacing="4.0" HBox.hgrow="ALWAYS">
-                            <Label text="Estado:" styleClass="operativo-label"/>
-                            <TextField fx:id="txtEstado" promptText="Estado" styleClass="operativo-input"/>
+
+                            <Label text="Estado:"
+                                   styleClass="operativo-label"/>
+
+                            <TextField fx:id="txtEstado"
+                                       promptText="Estado"
+                                       styleClass="operativo-input"/>
+
                         </VBox>
+
                     </HBox>
+
+                    <!-- Estado de actividad -->
+                    <CheckBox fx:id="chkEstadoActivo"
+                              selected="true"
+                              styleClass="operativo-checkbox"
+                              text="Estado Activo"/>
+
                 </VBox>
+
             </ScrollPane>
 
-            <!-- Botones fijos abajo -->
+            <!-- Botones del formulario -->
             <HBox alignment="CENTER_RIGHT" spacing="8.0">
-                <VBox.margin><Insets top="6.0"/></VBox.margin>
-                <Button onAction="#handleLimpiar" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button fx:id="btnEliminar" onAction="#handleEliminar" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
-                <Button fx:id="btnActualizar" onAction="#handleActualizar" text="Actualizar" styleClass="operativo-button,operativo-primary"/>
-                <Button fx:id="btnGuardar" onAction="#handleGuardar" text="Guardar" styleClass="operativo-button,operativo-primary"/>
+
+                <VBox.margin>
+                    <Insets top="6.0"/>
+                </VBox.margin>
+
+                <Button onAction="#handleLimpiar"
+                        text="Limpiar"
+                        styleClass="operativo-button,operativo-secondary"/>
+
+                <Button fx:id="btnEliminar"
+                        onAction="#handleEliminar"
+                        text="Eliminar"
+                        styleClass="operativo-button,operativo-danger"/>
+
+                <Button fx:id="btnActualizar"
+                        onAction="#handleActualizar"
+                        text="Actualizar"
+                        styleClass="operativo-button,operativo-primary"/>
+
+                <Button fx:id="btnGuardar"
+                        onAction="#handleGuardar"
+                        text="Guardar"
+                        styleClass="operativo-button,operativo-success"/>
+
             </HBox>
+
         </VBox>
+
     </StackPane>
+
 </StackPane>
