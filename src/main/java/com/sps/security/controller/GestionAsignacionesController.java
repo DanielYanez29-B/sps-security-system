@@ -22,6 +22,8 @@ import javafx.scene.control.DatePicker;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
+import javafx.scene.control.TableCell;
+import javafx.scene.control.Tooltip;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
@@ -72,6 +74,9 @@ public class GestionAsignacionesController {
 
     @FXML
     private TableColumn<Asignacion, String> columnaFecha;
+
+    @FXML
+    private TableColumn<Asignacion, Void> columnaAcciones;
 
     @FXML
     private Button botonGuardar;
@@ -176,6 +181,31 @@ public class GestionAsignacionesController {
                             ? ""
                             : fecha.toString()
             );
+        });
+
+        columnaAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar asignación"));
+                btnEditar.setOnAction(event -> {
+                    Asignacion asignacion = getTableRow().getItem();
+                    if (asignacion == null) return;
+                    tablaAsignaciones.getSelectionModel().select(asignacion);
+                    seleccionarAsignacion(asignacion);
+                    lblModalTitulo.setText("Editar Asignación");
+                    botonGuardar.setText("Actualizar asignación");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
         });
 
         tablaAsignaciones.getSelectionModel()

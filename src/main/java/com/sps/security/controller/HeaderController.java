@@ -39,7 +39,7 @@ public class HeaderController implements Initializable {
     private void onToggleTema() {
         NavigationService.getInstance().toggleTheme();
         boolean isDark = NavigationService.getInstance().isDarkTheme();
-        btnTema.setText(isDark ? "☀️ Modo Claro" : "🌙 Modo Oscuro");
+        btnTema.setText(isDark ? "☀ Modo Claro" : "🌙 Modo Oscuro");
     }
     @Override
     public void initialize(URL location, ResourceBundle resources) {
@@ -60,7 +60,7 @@ public class HeaderController implements Initializable {
 
         boolean isDark = NavigationService.getInstance().isDarkTheme();
         btnTema.setSelected(isDark);
-        btnTema.setText(isDark ? "☀️ Modo Claro" : "🌙 Modo Oscuro");
+        btnTema.setText(isDark ? "☀ Modo Claro" : "🌙 Modo Oscuro");
 
         Timeline reloj = new Timeline(new KeyFrame(Duration.seconds(1),
                 e -> lblStatusTime.setText(LocalTime.now().format(DateTimeFormatter.ofPattern("HH:mm:ss")))));

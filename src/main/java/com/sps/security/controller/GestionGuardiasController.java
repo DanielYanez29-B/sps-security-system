@@ -12,6 +12,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.beans.property.SimpleStringProperty;
 import javafx.scene.layout.StackPane;
 
@@ -37,6 +38,9 @@ public class GestionGuardiasController {
 
     @FXML
     private TableColumn<Guardia, String> columnaEstado;
+
+    @FXML
+    private TableColumn<Guardia, Void> columnaAcciones;
 
     @FXML
     private TextField campoIdUsuario;
@@ -117,6 +121,7 @@ public class GestionGuardiasController {
                                 : "Inactivo"
                 )
         );
+        configurarColumnaAcciones(puedeGestionar);
 
         tablaGuardias.getSelectionModel()
                 .selectedItemProperty()
@@ -134,6 +139,33 @@ public class GestionGuardiasController {
         });
 
         cargarGuardias();
+    }
+
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        columnaAcciones.setCellFactory(column -> new javafx.scene.control.TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar guardia"));
+                btnEditar.setOnAction(event -> {
+                    Guardia guardia = getTableRow().getItem();
+                    if (guardia == null) return;
+                    tablaGuardias.getSelectionModel().select(guardia);
+                    seleccionarGuardia(guardia);
+                    lblModalTitulo.setText("Editar Guardia");
+                    botonGuardar.setText("Actualizar guardia");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
     }
 
     @FXML

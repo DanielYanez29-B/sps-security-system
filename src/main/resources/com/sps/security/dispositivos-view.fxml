@@ -26,6 +26,7 @@
                     <TableColumn fx:id="columnaMac" text="MAC" prefWidth="180"/>
                     <TableColumn fx:id="columnaIp" text="IP" prefWidth="150"/>
                     <TableColumn fx:id="columnaEstado" text="Estado" prefWidth="110"/>
+                    <TableColumn fx:id="columnaAcciones" text="Acciones" minWidth="75.0" prefWidth="80.0" maxWidth="90.0" resizable="false"/>
                 </columns>
                 <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
             </TableView>

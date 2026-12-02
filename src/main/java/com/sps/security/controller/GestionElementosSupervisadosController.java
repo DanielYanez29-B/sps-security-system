@@ -61,6 +61,8 @@ public class GestionElementosSupervisadosController {
 
     @FXML
     private TableColumn<ElementoSupervisado, String> columnaEstado;
+    @FXML
+    private TableColumn<ElementoSupervisado, Void> columnaAcciones;
 
     private final ElementoSupervisadoService elementoService;
     private final ServicioService servicioService;
@@ -95,6 +97,7 @@ public class GestionElementosSupervisadosController {
         comboEstado.setValue("ACTIVO");
 
         configurarColumnas();
+        configurarColumnaAcciones(puedeGestionar);
         tablaElementos.setItems(listaElementos);
 
         tablaElementos.getSelectionModel().selectedItemProperty().addListener(
@@ -141,6 +144,32 @@ public class GestionElementosSupervisadosController {
         columnaEstado.setCellValueFactory(cellData -> {
             Boolean activo = cellData.getValue().getEstadoActivo();
             return new SimpleStringProperty(Boolean.TRUE.equals(activo) ? "ACTIVO" : "INACTIVO");
+        });
+    }
+
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        columnaAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar elemento"));
+                btnEditar.setOnAction(event -> {
+                    ElementoSupervisado elemento = getTableRow().getItem();
+                    if (elemento == null) return;
+                    elementoSeleccionado = elemento;
+                    tablaElementos.getSelectionModel().select(elemento);
+                    lblModalTitulo.setText("Editar Elemento Supervisado");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
         });
     }
 

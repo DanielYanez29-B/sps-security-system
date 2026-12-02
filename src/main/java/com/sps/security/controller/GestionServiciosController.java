@@ -58,6 +58,8 @@ public class GestionServiciosController {
 
     @FXML
     private TableColumn<Servicio, String> columnaEstado;
+    @FXML
+    private TableColumn<Servicio, Void> columnaAcciones;
     @FXML private StackPane modalFormulario;
     @FXML private Label lblModalTitulo;
     @FXML private Button btnNuevoServicio;
@@ -84,6 +86,7 @@ public class GestionServiciosController {
         comboEstado.setValue("ACTIVO");
 
         configurarColumnas();
+        configurarColumnaAcciones(puedeGestionar);
         tablaServicios.setItems(listaServicios);
 
         tablaServicios.getSelectionModel().selectedItemProperty().addListener(
@@ -127,6 +130,32 @@ public class GestionServiciosController {
         columnaDireccion.setCellValueFactory(new PropertyValueFactory<>("direccion"));
         columnaFechaInicio.setCellValueFactory(new PropertyValueFactory<>("fechaInicio"));
         columnaEstado.setCellValueFactory(new PropertyValueFactory<>("estado"));
+    }
+
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        columnaAcciones.setCellFactory(column -> new TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar servicio"));
+                btnEditar.setOnAction(event -> {
+                    Servicio servicio = getTableRow().getItem();
+                    if (servicio == null) return;
+                    servicioSeleccionado = servicio;
+                    tablaServicios.getSelectionModel().select(servicio);
+                    lblModalTitulo.setText("Editar Servicio");
+                    mostrarFormulario();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
     }
 
     @FXML

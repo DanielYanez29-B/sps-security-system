@@ -16,6 +16,7 @@ import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
 import javafx.scene.control.TextField;
+import javafx.scene.control.Tooltip;
 import javafx.scene.layout.StackPane;
 
 public class GestionClientesController {
@@ -46,6 +47,9 @@ public class GestionClientesController {
     @FXML
     private TableColumn<Cliente, String> colCiudad;
 
+    @FXML
+    private TableColumn<Cliente, Void> colAcciones;
+
     // Campos del formulario
     @FXML private TextField txtNombre;
     @FXML private TextField txtRfc;
@@ -73,6 +77,7 @@ public class GestionClientesController {
         configurarVisible(btnActualizar, puedeGestionar);
         configurarVisible(btnEliminar, puedeGestionar);
         configurarTabla();
+        configurarColumnaAcciones(puedeGestionar);
         cargarClientes();
 
         tblClientes.getSelectionModel()
@@ -168,6 +173,32 @@ public class GestionClientesController {
                         dato.getValue().getCiudad()
                 )
         );
+    }
+
+    private void configurarColumnaAcciones(boolean puedeGestionar) {
+        colAcciones.setCellFactory(column -> new javafx.scene.control.TableCell<>() {
+            private final Button btnEditar = new Button("✎");
+
+            {
+                btnEditar.getStyleClass().add("table-action-btn");
+                btnEditar.setTooltip(new Tooltip("Editar cliente"));
+                btnEditar.setOnAction(event -> {
+                    Cliente cliente = getTableRow().getItem();
+                    if (cliente == null) return;
+                    clienteSeleccionado = cliente;
+                    tblClientes.getSelectionModel().select(cliente);
+                    cargarFormulario(cliente);
+                    abrirFormularioEdicion();
+                });
+            }
+
+            @Override
+            protected void updateItem(Void item, boolean empty) {
+                super.updateItem(item, empty);
+                setGraphic(empty || !puedeGestionar ? null : btnEditar);
+                setAlignment(javafx.geometry.Pos.CENTER);
+            }
+        });
     }
 
     private void cargarClientes() {
