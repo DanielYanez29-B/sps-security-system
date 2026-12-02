@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
+
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.*?>
 <?import javafx.scene.layout.*?>
@@ -7,52 +8,273 @@
            xmlns:fx="http://javafx.com/fxml/1"
            fx:controller="com.sps.security.controller.GestionElementosSupervisadosController"
            styleClass="view-root">
-    <VBox spacing="18" styleClass="operativo-content">
-        <VBox spacing="4">
-            <Label text="Gestión de Elementos Supervisados" styleClass="operativo-title"/>
-            <Label text="Gestiona los elementos supervisados asignados a cada servicio." styleClass="operativo-subtitle"/>
+
+    <VBox spacing="18.0" styleClass="operativo-content">
+
+        <!-- ENCABEZADO -->
+
+        <VBox spacing="4.0">
+
+            <Label text="Gestión de Elementos Supervisados"
+                   styleClass="operativo-title"/>
+
+            <Label text="Gestiona los elementos supervisados asignados a cada servicio."
+                   styleClass="operativo-subtitle"/>
+
         </VBox>
-        <HBox alignment="CENTER_LEFT" spacing="12">
-            <TextField fx:id="campoFiltroServicio" promptText="Filtrar por ID de servicio" prefWidth="180" styleClass="operativo-input"/>
-            <Button text="Buscar" onAction="#filtrarPorServicio" styleClass="operativo-button,operativo-secondary"/>
+
+        <!-- FILTROS DE ESTADO -->
+
+        <HBox alignment="CENTER_LEFT" spacing="12.0">
+
+            <HBox spacing="6.0" styleClass="filter-bar">
+
+                <ToggleButton fx:id="btnFiltroTodos"
+                              text="Todos"
+                              selected="true"
+                              onAction="#filtrarTodos"
+                              styleClass="filter-pill"/>
+
+                <ToggleButton fx:id="btnFiltroActivos"
+                              text="Activos"
+                              onAction="#filtrarActivos"
+                              styleClass="filter-pill"/>
+
+                <ToggleButton fx:id="btnFiltroInactivos"
+                              text="Inactivos"
+                              onAction="#filtrarInactivos"
+                              styleClass="filter-pill"/>
+
+            </HBox>
+
             <Region HBox.hgrow="ALWAYS"/>
-            <Button fx:id="btnNuevoElemento" onAction="#abrirFormularioNuevo" text="+ Nuevo elemento" styleClass="operativo-button,operativo-primary"/>
+
+            <Button fx:id="btnNuevoElemento"
+                    text="+ Nuevo elemento"
+                    onAction="#abrirFormularioNuevo"
+                    styleClass="operativo-button,operativo-primary"/>
+
         </HBox>
-        <VBox styleClass="operativo-card" VBox.vgrow="ALWAYS">
-            <TableView fx:id="tablaElementos" styleClass="operativo-table" VBox.vgrow="ALWAYS">
+
+        <!-- FILTRO POR SERVICIO -->
+
+        <HBox alignment="CENTER_LEFT" spacing="10.0">
+
+            <TextField fx:id="campoFiltroServicio"
+                       promptText="Filtrar por ID de servicio"
+                       prefWidth="220.0"
+                       onAction="#filtrarPorServicio"
+                       styleClass="operativo-input"/>
+
+            <Button text="Buscar"
+                    onAction="#filtrarPorServicio"
+                    styleClass="operativo-button,operativo-secondary"/>
+
+            <Button text="Limpiar filtro"
+                    onAction="#limpiarFiltroServicio"
+                    styleClass="operativo-button,operativo-secondary"/>
+
+            <Region HBox.hgrow="ALWAYS"/>
+
+        </HBox>
+
+        <!-- TABLA DE ELEMENTOS -->
+
+        <VBox styleClass="operativo-card"
+              VBox.vgrow="ALWAYS">
+
+            <TableView fx:id="tablaElementos"
+                       styleClass="operativo-table"
+                       VBox.vgrow="ALWAYS">
+
                 <columns>
-                    <TableColumn fx:id="columnaId" text="ID Elemento" prefWidth="60"/>
-                    <TableColumn fx:id="columnaIdServicio" text="ID Servicio" prefWidth="90"/>
-                    <TableColumn fx:id="columnaTipo" text="Tipo" prefWidth="120"/>
-                    <TableColumn fx:id="columnaIdentificador" text="Identificador" prefWidth="170"/>
-                    <TableColumn fx:id="columnaDescripcion" text="Descripción" prefWidth="230"/>
-                    <TableColumn fx:id="columnaEstado" text="Estado" prefWidth="100"/>
+
+                    <TableColumn fx:id="columnaId"
+                                 text="ID Elemento"
+                                 prefWidth="85.0"/>
+
+                    <TableColumn fx:id="columnaIdServicio"
+                                 text="ID Servicio"
+                                 prefWidth="95.0"/>
+
+                    <TableColumn fx:id="columnaTipo"
+                                 text="Tipo"
+                                 prefWidth="110.0"/>
+
+                    <TableColumn fx:id="columnaIdentificador"
+                                 text="Identificador"
+                                 prefWidth="150.0"/>
+
+                    <TableColumn fx:id="columnaDescripcion"
+                                 text="Descripción"
+                                 prefWidth="200.0"/>
+
+                    <TableColumn fx:id="columnaEstado"
+                                 text="Estado"
+                                 prefWidth="100.0"/>
+
+                    <TableColumn fx:id="columnaAcciones"
+                                 text="Acciones"
+                                 minWidth="75.0"
+                                 maxWidth="90.0"
+                                 prefWidth="80.0"
+                                 resizable="false"/>
+
                 </columns>
-                <columnResizePolicy><TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/></columnResizePolicy>
+
+                <columnResizePolicy>
+                    <TableView fx:constant="CONSTRAINED_RESIZE_POLICY"/>
+                </columnResizePolicy>
+
+                <placeholder>
+
+                    <Label text="No hay elementos para mostrar."
+                           styleClass="operativo-subtitle"/>
+
+                </placeholder>
+
             </TableView>
+
         </VBox>
+
     </VBox>
 
-    <StackPane fx:id="modalFormulario" managed="false" visible="false" styleClass="modal-backdrop">
-        <VBox maxWidth="440" spacing="12" styleClass="modal-card">
+    <!-- FORMULARIO MODAL -->
+
+    <StackPane fx:id="modalFormulario"
+               managed="false"
+               visible="false"
+               styleClass="modal-backdrop">
+
+        <VBox maxWidth="540.0"
+              spacing="12.0"
+              styleClass="modal-card">
+
+            <!-- ENCABEZADO DEL FORMULARIO -->
+
             <HBox alignment="CENTER_LEFT">
-                <Label fx:id="lblModalTitulo" text="Nuevo Elemento" styleClass="operativo-card-title"/>
+
+                <Label fx:id="lblModalTitulo"
+                       text="Nuevo Elemento Supervisado"
+                       styleClass="operativo-card-title"/>
+
                 <Region HBox.hgrow="ALWAYS"/>
-                <Button onAction="#ocultarFormulario" text="✕" styleClass="btn-close-modal"/>
+
+                <Button text="✕"
+                        onAction="#ocultarFormulario"
+                        styleClass="btn-close-modal"/>
+
             </HBox>
+
             <Separator/>
-            <VBox spacing="6"><Label text="ID de servicio" styleClass="operativo-label"/><TextField fx:id="campoIdServicio" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Tipo de elemento" styleClass="operativo-label"/><ComboBox fx:id="comboTipoElemento" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Identificador" styleClass="operativo-label"/><TextField fx:id="campoIdentificador" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Descripción" styleClass="operativo-label"/><TextField fx:id="campoDescripcion" styleClass="operativo-input"/></VBox>
-            <VBox spacing="6"><Label text="Estado" styleClass="operativo-label"/><ComboBox fx:id="comboEstado" maxWidth="Infinity" styleClass="operativo-input"/></VBox>
-            <HBox alignment="CENTER_RIGHT" spacing="8">
-                <VBox.margin><Insets top="10"/></VBox.margin>
-                <Button onAction="#nuevoElemento" text="Limpiar" styleClass="operativo-button,operativo-secondary"/>
-                <Button fx:id="btnDesactivarElemento" onAction="#desactivarElemento" text="Desactivar" styleClass="operativo-button,operativo-danger"/>
-                <Button fx:id="btnEliminarElemento" onAction="#eliminarElemento" text="Eliminar" styleClass="operativo-button,operativo-danger"/>
-                <Button fx:id="botonGuardar" onAction="#guardarElemento" text="Guardar" styleClass="operativo-button,operativo-primary"/>
+
+            <!-- CAMPOS DEL FORMULARIO -->
+
+            <ScrollPane fitToWidth="true"
+                        hbarPolicy="NEVER"
+                        styleClass="modal-scroll">
+
+                <VBox spacing="10.0">
+
+                    <padding>
+                        <Insets right="6.0" bottom="4.0"/>
+                    </padding>
+
+                    <!-- ID SERVICIO -->
+
+                    <VBox spacing="4.0">
+
+                        <Label text="ID de servicio:"
+                               styleClass="operativo-label"/>
+
+                        <TextField fx:id="campoIdServicio"
+                                   promptText="Ingrese el ID del servicio"
+                                   styleClass="operativo-input"/>
+
+                    </VBox>
+
+                    <!-- TIPO DE ELEMENTO -->
+
+                    <VBox spacing="4.0">
+
+                        <Label text="Tipo de elemento:"
+                               styleClass="operativo-label"/>
+
+                        <ComboBox fx:id="comboTipoElemento"
+                                  promptText="Seleccionar tipo de elemento"
+                                  maxWidth="Infinity"
+                                  styleClass="operativo-input"/>
+
+                    </VBox>
+
+                    <!-- IDENTIFICADOR -->
+
+                    <VBox spacing="4.0">
+
+                        <Label text="Identificador:"
+                               styleClass="operativo-label"/>
+
+                        <TextField fx:id="campoIdentificador"
+                                   promptText="Identificador del elemento"
+                                   styleClass="operativo-input"/>
+
+                    </VBox>
+
+                    <!-- DESCRIPCIÓN -->
+
+                    <VBox spacing="4.0">
+
+                        <Label text="Descripción:"
+                               styleClass="operativo-label"/>
+
+                        <TextField fx:id="campoDescripcion"
+                                   promptText="Descripción del elemento"
+                                   styleClass="operativo-input"/>
+
+                    </VBox>
+
+                    <!-- ESTADO -->
+
+                    <CheckBox fx:id="chkEstadoActivo"
+                              text="Estado Activo"
+                              selected="true"
+                              styleClass="operativo-checkbox"/>
+
+                </VBox>
+
+            </ScrollPane>
+
+            <!-- BOTONES DEL FORMULARIO -->
+
+            <HBox alignment="CENTER_RIGHT" spacing="8.0">
+
+                <VBox.margin>
+                    <Insets top="6.0"/>
+                </VBox.margin>
+
+                <Button text="Limpiar"
+                        onAction="#nuevoElemento"
+                        styleClass="operativo-button,operativo-secondary"/>
+
+                <Button fx:id="btnEliminarElemento"
+                        text="Eliminar"
+                        onAction="#eliminarElemento"
+                        styleClass="operativo-button,operativo-danger"/>
+
+                <Button fx:id="btnActualizarElemento"
+                        text="Actualizar"
+                        onAction="#actualizarElemento"
+                        styleClass="operativo-button,operativo-primary"/>
+
+                <Button fx:id="botonGuardar"
+                        text="Guardar"
+                        onAction="#guardarElemento"
+                        styleClass="operativo-button,operativo-success"/>
+
             </HBox>
+
         </VBox>
+
     </StackPane>
+
 </StackPane>

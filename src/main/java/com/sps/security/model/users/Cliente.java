@@ -3,6 +3,7 @@ package com.sps.security.model.users;
 import java.util.Objects;
 
 public class Cliente {
+
     private Integer idcliente;
     private String nombre;
     private String rfc;
@@ -15,7 +16,9 @@ public class Cliente {
     private String ciudad;
     private String estado;
     private String cp;
+    private Boolean estadoActivo;
 
+    // Constructor original
     public Cliente(Integer idcliente,
                    String nombre,
                    String rfc,
@@ -29,6 +32,26 @@ public class Cliente {
                    String estado,
                    String cp) {
 
+        this(idcliente, nombre, rfc, telefono, email,
+                calle, num_ext, num_int, colonia,
+                ciudad, estado, cp, true);
+    }
+
+    // Constructor con estado de actividad
+    public Cliente(Integer idcliente,
+                   String nombre,
+                   String rfc,
+                   String telefono,
+                   String email,
+                   String calle,
+                   String num_ext,
+                   String num_int,
+                   String colonia,
+                   String ciudad,
+                   String estado,
+                   String cp,
+                   Boolean estadoActivo) {
+
         this.idcliente = idcliente;
         this.nombre = nombre;
         this.rfc = rfc;
@@ -41,6 +64,9 @@ public class Cliente {
         this.ciudad = ciudad;
         this.estado = estado;
         this.cp = cp;
+        this.estadoActivo = Objects.requireNonNull(
+                estadoActivo, "El estado activo es obligatorio."
+        );
     }
 
     public Integer getIdcliente() {
@@ -139,15 +165,59 @@ public class Cliente {
         this.cp = cp;
     }
 
+    public Boolean getEstadoActivo() {
+        return estadoActivo;
+    }
+
+    public void setEstadoActivo(Boolean estadoActivo) {
+        this.estadoActivo = Objects.requireNonNull(
+                estadoActivo, "El estado activo es obligatorio."
+        );
+    }
+
     @Override
     public boolean equals(Object o) {
-        if (o == null || getClass() != o.getClass()) return false;
+
+        if (this == o) return true;
+
+        if (o == null || getClass() != o.getClass()) {
+            return false;
+        }
+
         Cliente cliente = (Cliente) o;
-        return Objects.equals(getIdcliente(), cliente.getIdcliente()) && Objects.equals(getNombre(), cliente.getNombre()) && Objects.equals(getRfc(), cliente.getRfc()) && Objects.equals(getTelefono(), cliente.getTelefono()) && Objects.equals(getEmail(), cliente.getEmail()) && Objects.equals(getCalle(), cliente.getCalle()) && Objects.equals(getNum_ext(), cliente.getNum_ext()) && Objects.equals(getNum_int(), cliente.getNum_int()) && Objects.equals(getColonia(), cliente.getColonia()) && Objects.equals(getCiudad(), cliente.getCiudad()) && Objects.equals(getEstado(), cliente.getEstado()) && Objects.equals(getCp(), cliente.getCp());
+
+        return Objects.equals(getIdcliente(), cliente.getIdcliente())
+                && Objects.equals(getNombre(), cliente.getNombre())
+                && Objects.equals(getRfc(), cliente.getRfc())
+                && Objects.equals(getTelefono(), cliente.getTelefono())
+                && Objects.equals(getEmail(), cliente.getEmail())
+                && Objects.equals(getCalle(), cliente.getCalle())
+                && Objects.equals(getNum_ext(), cliente.getNum_ext())
+                && Objects.equals(getNum_int(), cliente.getNum_int())
+                && Objects.equals(getColonia(), cliente.getColonia())
+                && Objects.equals(getCiudad(), cliente.getCiudad())
+                && Objects.equals(getEstado(), cliente.getEstado())
+                && Objects.equals(getCp(), cliente.getCp())
+                && Objects.equals(getEstadoActivo(), cliente.getEstadoActivo());
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(getIdcliente(), getNombre(), getRfc(), getTelefono(), getEmail(), getCalle(), getNum_ext(), getNum_int(), getColonia(), getCiudad(), getEstado(), getCp());
+
+        return Objects.hash(
+                getIdcliente(),
+                getNombre(),
+                getRfc(),
+                getTelefono(),
+                getEmail(),
+                getCalle(),
+                getNum_ext(),
+                getNum_int(),
+                getColonia(),
+                getCiudad(),
+                getEstado(),
+                getCp(),
+                getEstadoActivo()
+        );
     }
 }
